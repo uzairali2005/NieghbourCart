@@ -1,0 +1,21 @@
+{
+  "name": "neighbourcart-backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "node --env-file=.env --watch src/server.js",
+    "start": "node --env-file=.env src/server.js",
+    "setup-db": "node --env-file=.env scripts/setup-db.js",
+    "create-user": "node --env-file=.env scripts/create-user.js",
+    "test": "node --env-file=.env --test"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "connect-pg-simple": "^10.0.0",
+    "express": "^5.2.0",
+    "express-session": "^1.19.0",
+    "pg": "^8.16.0"
+  }
+}
