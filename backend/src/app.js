@@ -18,7 +18,7 @@ const PgStore = connectPgSimple(session);
 const isProduction = process.env.NODE_ENV === 'production';
 
 export const app = express();
-export default app;
+
 if (isProduction) app.set('trust proxy', 1); // needed for secure cookies behind a host's proxy
 
 app.use(express.json({ limit: '100kb' }));
@@ -70,6 +70,6 @@ app.use((err, req, res, next) => {
     message: err.expose ? err.message
       : status < 500 ? 'The request was not valid.' : 'Something went wrong.',
   });
-
-  
+   
 });
+ export default app;
