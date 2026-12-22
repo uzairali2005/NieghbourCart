@@ -1,4 +1,5 @@
 import express from 'express';
+import { fileURLToPath } from 'node:url';
 import session from 'express-session';
 import connectPgSimple from 'connect-pg-simple';
 import { pool } from './config/db.js';
@@ -33,6 +34,16 @@ app.use(session({
 app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/rider', riderRoutes);
+
+// When deployed, the backend also serves the built React app (same address)
+if (isProduction) {
+  const dist = fileURLToPath(new URL('../../frontend/dist', import.meta.url));
+  app.use(express.static(dist));
+  app.get('/{*page}', (req, res, next) => {
+    if (req.path.startsWith('/api')) return next();
+    res.sendFile('index.html', { root: dist });
+  });
+}
 
 // Last: handle errors without showing internal details to the user
 app.use((err, req, res, next) => {
