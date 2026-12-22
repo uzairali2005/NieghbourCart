@@ -3,6 +3,12 @@ import { useAuth } from './context/AuthContext.jsx';
 import Layout from './layouts/Layout.jsx';
 import Login from './pages/Login.jsx';
 import AreaHome from './pages/AreaHome.jsx';
+import Records from './pages/Records.jsx';
+import Riders from './pages/Riders.jsx';
+import Orders from './pages/Orders.jsx';
+import OrderForm from './pages/OrderForm.jsx';
+import OrderDetail from './pages/OrderDetail.jsx';
+import { RECORDS } from './pages/recordTypes.js';
 
 const homeFor = (user) => (user.role === 'Admin' ? '/admin' : '/rider');
 
@@ -24,6 +30,16 @@ export default function App() {
       <Route path="/admin" element={
         <Protected role="Admin"><AreaHome title="Admin Dashboard" path="/admin/summary" /></Protected>
       } />
+      {Object.entries(RECORDS).map(([name, type]) => (
+        <Route key={name} path={`/admin/${name}`} element={
+          <Protected role="Admin"><Records key={name} name={name} type={type} /></Protected>
+        } />
+      ))}
+      <Route path="/admin/riders" element={<Protected role="Admin"><Riders /></Protected>} />
+      <Route path="/admin/orders" element={<Protected role="Admin"><Orders /></Protected>} />
+      <Route path="/admin/orders/new" element={<Protected role="Admin"><OrderForm key="new" /></Protected>} />
+      <Route path="/admin/orders/:id" element={<Protected role="Admin"><OrderDetail /></Protected>} />
+      <Route path="/admin/orders/:id/edit" element={<Protected role="Admin"><OrderForm key="edit" /></Protected>} />
       <Route path="/rider" element={
         <Protected role="Rider"><AreaHome title="My Deliveries" path="/rider/summary" /></Protected>
       } />

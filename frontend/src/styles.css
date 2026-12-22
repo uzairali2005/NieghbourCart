@@ -11,3 +11,16 @@ button { cursor: pointer; }
 .login button { background: #1f4e79; color: #fff; border: 0; }
 .error { color: #a40000; margin: 0; }
 .center { text-align: center; margin-top: 20vh; }
+
+nav { display: flex; flex-wrap: wrap; gap: 0.25rem; padding: 0.5rem 1rem; background: #d9eaf7; }
+nav a { padding: 0.4rem 0.7rem; border-radius: 6px; color: #1f4e79; text-decoration: none; }
+nav a.active { background: #1f4e79; color: #fff; }
+.card { background: #fff; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; display: grid; gap: 0.75rem; }
+.grid { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.table { overflow-x: auto; background: #fff; border-radius: 8px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 0.5rem 0.75rem; border-bottom: 1px solid #e1e5ea; }
+select, textarea { font: inherit; padding: 0.7rem; border-radius: 6px; border: 1px solid #9aa5b1; }
+.check { display: flex; gap: 0.5rem; align-items: center; }
+.button { display: inline-block; padding: 0.5rem 0.9rem; border-radius: 6px; background: #1f4e79; color: #fff; text-decoration: none; }

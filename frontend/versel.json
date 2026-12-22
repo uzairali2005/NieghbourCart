@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://nieghbour-cart.vercel.app/api/:path*"
+    }
+  ]
+}
