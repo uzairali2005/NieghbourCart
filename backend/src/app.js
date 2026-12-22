@@ -5,6 +5,10 @@ import connectPgSimple from 'connect-pg-simple';
 import { pool } from './config/db.js';
 import authRoutes from './routes/auth.js';
 import { adminRoutes, riderRoutes } from './routes/areas.js';
+import { requireLogin, requireRole } from './middleware/auth.js';
+import recordRoutes from './routes/records.js';
+import riderAccountRoutes from './routes/riders.js';
+import orderRoutes from './routes/orders.js';
 
 if (!process.env.SESSION_SECRET || process.env.SESSION_SECRET.length < 32) {
   throw new Error('Set SESSION_SECRET (at least 32 characters) in backend/.env');
@@ -14,6 +18,7 @@ const PgStore = connectPgSimple(session);
 const isProduction = process.env.NODE_ENV === 'production';
 
 export const app = express();
+export default app;
 if (isProduction) app.set('trust proxy', 1); // needed for secure cookies behind a host's proxy
 
 app.use(express.json({ limit: '100kb' }));
@@ -35,6 +40,14 @@ app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/rider', riderRoutes);
 
+// Admin only
+const adminOnly = [requireLogin, requireRole('Admin')];
+app.use('/api/riders', adminOnly, riderAccountRoutes);
+app.use('/api/orders', adminOnly, orderRoutes);
+for (const [name, router] of Object.entries(recordRoutes)) {
+  app.use(`/api/${name}`, adminOnly, router);
+}
+
 // When deployed, the backend also serves the built React app (same address)
 if (isProduction) {
   const dist = fileURLToPath(new URL('../../frontend/dist', import.meta.url));
@@ -47,10 +60,16 @@ if (isProduction) {
 
 // Last: handle errors without showing internal details to the user
 app.use((err, req, res, next) => {
-  console.error(err);
+  if (err.code === '23505') {
+    return res.status(409).json({ success: false, message: 'This is already saved (duplicate).' });
+  }
   const status = err.status ?? 500;
+  if (status >= 500) console.error(err);
   res.status(status).json({
     success: false,
-    message: status < 500 ? 'The request was not valid.' : 'Something went wrong.',
+    message: err.expose ? err.message
+      : status < 500 ? 'The request was not valid.' : 'Something went wrong.',
   });
+
+  
 });

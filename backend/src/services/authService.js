@@ -6,12 +6,18 @@ const LOCK_MINUTES = 15;
 // Used when the username does not exist, so both cases take a similar time
 const DUMMY_HASH = bcrypt.hashSync('not-a-real-password', 12);
 
-export async function createUser(username, password, role) {
-  if (!username || !password || password.length < 8 || password.length > 72) {
-    throw new Error('Username is required and the password must be 8 to 72 characters.');
+export function checkNewPassword(username, password) {
+  if (typeof username !== 'string' || !username.trim() || username.trim().length > 50
+      || typeof password !== 'string' || password.length < 8 || password.length > 72) {
+    throw Object.assign(new Error('Username is required and the password must be 8 to 72 characters.'),
+      { status: 400, expose: true });
   }
+}
+
+export async function createUser(username, password, role, db = pool) {
+  checkNewPassword(username, password);
   const hash = await bcrypt.hash(password, 12);
-  const { rows } = await pool.query(
+  const { rows } = await db.query(
     `INSERT INTO users (username, password_hash, role) VALUES ($1, $2, $3)
      RETURNING user_id, username, role`,
     [username.trim().toLowerCase(), hash, role]

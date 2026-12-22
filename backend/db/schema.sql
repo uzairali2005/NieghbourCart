@@ -17,3 +17,83 @@ CREATE TABLE IF NOT EXISTS session (
   expire TIMESTAMP(6) NOT NULL
 );
 CREATE INDEX IF NOT EXISTS session_expire_idx ON session (expire);
+
+-- ===== Sprint 2: records and orders =====
+CREATE TABLE IF NOT EXISTS customers (
+  customer_id     SERIAL PRIMARY KEY,
+  name            VARCHAR(100) NOT NULL,
+  phone           VARCHAR(20)  NOT NULL UNIQUE,
+  default_address TEXT         NOT NULL,
+  landmark        VARCHAR(200),
+  language        VARCHAR(10)  NOT NULL DEFAULT 'Urdu' CHECK (language IN ('Urdu', 'English')),
+  notes           TEXT,
+  created_at      TIMESTAMPTZ  NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS shops (
+  shop_id        SERIAL PRIMARY KEY,
+  shop_name      VARCHAR(100) NOT NULL,
+  address        TEXT         NOT NULL,
+  contact_number VARCHAR(20)  NOT NULL,
+  payment_terms  TEXT,
+  status         VARCHAR(10)  NOT NULL DEFAULT 'Active' CHECK (status IN ('Active', 'Inactive'))
+);
+
+CREATE TABLE IF NOT EXISTS zones (
+  zone_id      SERIAL PRIMARY KEY,
+  zone_name    VARCHAR(100)  NOT NULL UNIQUE,
+  delivery_fee NUMERIC(10,2) NOT NULL CHECK (delivery_fee >= 0)
+);
+
+CREATE TABLE IF NOT EXISTS riders (
+  rider_id            SERIAL PRIMARY KEY,
+  user_id             INTEGER      NOT NULL UNIQUE REFERENCES users ON DELETE CASCADE,
+  name                VARCHAR(100) NOT NULL,
+  phone               VARCHAR(20)  NOT NULL,
+  availability_status VARCHAR(12)  NOT NULL DEFAULT 'Unavailable'
+                      CHECK (availability_status IN ('Available', 'Unavailable'))
+);
+
+CREATE TABLE IF NOT EXISTS orders (
+  order_id           SERIAL PRIMARY KEY,
+  customer_id        INTEGER NOT NULL REFERENCES customers,
+  shop_id            INTEGER NOT NULL REFERENCES shops,
+  zone_id            INTEGER NOT NULL REFERENCES zones,
+  created_by         INTEGER NOT NULL REFERENCES users,
+  order_source       VARCHAR(12) NOT NULL CHECK (order_source IN ('Message', 'Voice note', 'Photo', 'Call')),
+  delivery_address   TEXT        NOT NULL,
+  contact_phone      VARCHAR(20) NOT NULL,
+  landmark           VARCHAR(200),
+  delivery_note      TEXT,
+  order_status       VARCHAR(20) NOT NULL DEFAULT 'Pending' CHECK (order_status IN
+    ('Pending', 'Confirmed', 'Assigned', 'Picked Up', 'Out for Delivery',
+     'Delivered', 'Failed Delivery', 'Cancelled')),
+  items_subtotal     NUMERIC(10,2) NOT NULL DEFAULT 0,
+  delivery_fee       NUMERIC(10,2) NOT NULL CHECK (delivery_fee >= 0),
+  total_amount       NUMERIC(10,2) NOT NULL DEFAULT 0,
+  customer_agreed_at TIMESTAMPTZ,
+  cancel_reason      TEXT,
+  return_note        TEXT,
+  created_at         TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS order_items (
+  order_item_id    SERIAL PRIMARY KEY,
+  order_id         INTEGER       NOT NULL REFERENCES orders ON DELETE CASCADE,
+  product_name     VARCHAR(100)  NOT NULL,
+  quantity         NUMERIC(8,2)  NOT NULL CHECK (quantity > 0),
+  unit             VARCHAR(20),
+  unit_price       NUMERIC(10,2) NOT NULL CHECK (unit_price >= 0),
+  line_total       NUMERIC(10,2) NOT NULL,
+  allow_substitute BOOLEAN       NOT NULL DEFAULT false
+);
+
+CREATE TABLE IF NOT EXISTS order_history (
+  history_id SERIAL PRIMARY KEY,
+  order_id   INTEGER     NOT NULL REFERENCES orders ON DELETE CASCADE,
+  old_status VARCHAR(20),
+  new_status VARCHAR(20) NOT NULL,
+  changed_by INTEGER     NOT NULL REFERENCES users,
+  changed_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  note       TEXT
+);
