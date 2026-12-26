@@ -55,6 +55,21 @@ export async function myDeliveries(userId) {
   return rows;
 }
 
+// Finished deliveries. No customer details, because the delivery is no longer active.
+export async function myHistory(userId) {
+  const { rows } = await pool.query(
+    `SELECT d.delivery_id, d.ended_at, o.order_id, z.zone_name,
+            p.amount_collected, p.payment_status
+     FROM deliveries d
+     JOIN riders r USING (rider_id)
+     JOIN orders o USING (order_id)
+     JOIN zones z USING (zone_id)
+     JOIN payments p USING (order_id)
+     WHERE r.user_id = $1 AND d.outcome = 'Delivered'
+     ORDER BY d.ended_at DESC LIMIT 50`, [userId]);
+  return rows;
+}
+
 // Finds the Rider's own active attempt and locks its order
 async function lockOwnDelivery(db, deliveryId, userId) {
   const query = `SELECT d.* FROM deliveries d JOIN riders r USING (rider_id)

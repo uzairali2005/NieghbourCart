@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../services/api.js';
 import Steps from '../components/Steps.jsx';
+import Status from '../components/Status.jsx';
 
 const NEXT = {
   Assigned: ['Picked Up', 'I picked up the items'],
@@ -83,10 +84,11 @@ function DeliveryCard({ d, send }) {
 export default function RiderHome() {
   const [deliveries, setDeliveries] = useState(null);
   const [cash, setCash] = useState([]);
+  const [history, setHistory] = useState([]);
   const [error, setError] = useState('');
 
-  const load = () => Promise.all([api('/deliveries/my'), api('/payments/my')])
-    .then(([d, p]) => { setDeliveries(d.data); setCash(p.data); })
+  const load = () => Promise.all([api('/deliveries/my'), api('/payments/my'), api('/deliveries/history')])
+    .then(([d, p, h]) => { setDeliveries(d.data); setCash(p.data); setHistory(h.data); })
     .catch((err) => setError(err.message));
 
   useEffect(() => {
@@ -127,6 +129,28 @@ export default function RiderHome() {
               </button>
             </div>
           ))}
+        </>
+      )}
+
+      {history.length > 0 && (
+        <>
+          <h2>Delivered</h2>
+          <div className="table">
+            <table>
+              <thead><tr><th>Order</th><th>Area</th><th>Cash (PKR)</th></tr></thead>
+              <tbody>
+                {history.map((h) => (
+                  <tr key={h.delivery_id}>
+                    <td>#{h.order_id}<br /><small className="muted">
+                      {new Date(h.ended_at).toLocaleString('en-PK', { dateStyle: 'medium', timeStyle: 'short' })}
+                    </small></td>
+                    <td>{h.zone_name}</td>
+                    <td>{h.amount_collected}<br /><Status value={h.payment_status} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </>
       )}
     </>

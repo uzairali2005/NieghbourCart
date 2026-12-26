@@ -92,6 +92,12 @@ test('full flow: assign, deliver, hand over, verify', async () => {
   assert.equal((await call(rider, 'PATCH', `/payments/${payment.payment_id}/handover`)).status, 200);
   assert.equal((await verify()).status, 200);
   assert.equal((await getOrder(orderId)).payment.payment_status, 'Verified');
+
+  const history = async (cookie) => (await call(cookie, 'GET', '/deliveries/history')).data;
+  const done = (await history(rider)).find((h) => h.order_id === orderId);
+  assert.equal(done.payment_status, 'Verified');
+  assert.equal(done.contact_phone, undefined);
+  assert.equal((await history(other)).some((h) => h.order_id === orderId), false);
 });
 
 test('failed delivery needs a reason, and can be tried again', async () => {
