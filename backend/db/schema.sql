@@ -97,3 +97,40 @@ CREATE TABLE IF NOT EXISTS order_history (
   changed_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   note       TEXT
 );
+
+-- ===== Sprint 3: delivery and cash =====
+CREATE TABLE IF NOT EXISTS deliveries (
+  delivery_id    SERIAL PRIMARY KEY,
+  order_id       INTEGER     NOT NULL REFERENCES orders ON DELETE CASCADE,
+  rider_id       INTEGER     NOT NULL REFERENCES riders,
+  outcome        VARCHAR(12) NOT NULL DEFAULT 'In Progress'
+                 CHECK (outcome IN ('In Progress', 'Delivered', 'Failed', 'Reassigned', 'Cancelled')),
+  failure_reason TEXT,
+  assigned_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+  picked_up_at   TIMESTAMPTZ,
+  ended_at       TIMESTAMPTZ
+);
+-- An order can have only one active attempt
+CREATE UNIQUE INDEX IF NOT EXISTS one_active_delivery
+  ON deliveries (order_id) WHERE outcome = 'In Progress';
+
+CREATE TABLE IF NOT EXISTS payments (
+  payment_id        SERIAL PRIMARY KEY,
+  order_id          INTEGER       NOT NULL UNIQUE REFERENCES orders ON DELETE CASCADE,
+  amount_due        NUMERIC(10,2) NOT NULL,
+  amount_collected  NUMERIC(10,2) CHECK (amount_collected >= 0),
+  difference_reason TEXT,
+  payment_status    VARCHAR(12)   NOT NULL DEFAULT 'Pending' CHECK (payment_status IN
+                    ('Pending', 'Collected', 'Handed Over', 'Verified', 'Not Required')),
+  collected_by      INTEGER REFERENCES users,
+  collected_at      TIMESTAMPTZ,
+  handed_over_at    TIMESTAMPTZ,
+  verified_by       INTEGER REFERENCES users,
+  verified_at       TIMESTAMPTZ
+);
+-- Payment rows for orders made before Sprint 3
+INSERT INTO payments (order_id, amount_due, payment_status)
+SELECT order_id, total_amount,
+       CASE WHEN order_status = 'Cancelled' THEN 'Not Required' ELSE 'Pending' END
+FROM orders
+ON CONFLICT (order_id) DO NOTHING;

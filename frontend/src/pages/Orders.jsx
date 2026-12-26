@@ -22,7 +22,8 @@ export default function Orders() {
       <div className="card grid">
         <Field label="Search (name, phone or order number)" value={search} onChange={setSearch} />
         <Field label="Status" value={status} onChange={setStatus}
-          choices={[['', 'All'], 'Pending', 'Confirmed', 'Cancelled']} />
+          choices={[['', 'All'], 'Pending', 'Confirmed', 'Assigned', 'Picked Up',
+            'Out for Delivery', 'Delivered', 'Failed Delivery', 'Cancelled']} />
       </div>
       {error && <p className="error">{error}</p>}
       <div className="table">

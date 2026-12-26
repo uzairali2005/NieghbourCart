@@ -2,7 +2,9 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { useAuth } from './context/AuthContext.jsx';
 import Layout from './layouts/Layout.jsx';
 import Login from './pages/Login.jsx';
-import AreaHome from './pages/AreaHome.jsx';
+import Dashboard from './pages/Dashboard.jsx';
+import Payments from './pages/Payments.jsx';
+import RiderHome from './pages/RiderHome.jsx';
 import Records from './pages/Records.jsx';
 import Riders from './pages/Riders.jsx';
 import Orders from './pages/Orders.jsx';
@@ -27,9 +29,8 @@ export default function App() {
   return (
     <Routes>
       <Route path="/login" element={user ? <Navigate to={homeFor(user)} replace /> : <Login />} />
-      <Route path="/admin" element={
-        <Protected role="Admin"><AreaHome title="Admin Dashboard" path="/admin/summary" /></Protected>
-      } />
+      <Route path="/admin" element={<Protected role="Admin"><Dashboard /></Protected>} />
+      <Route path="/admin/payments" element={<Protected role="Admin"><Payments /></Protected>} />
       {Object.entries(RECORDS).map(([name, type]) => (
         <Route key={name} path={`/admin/${name}`} element={
           <Protected role="Admin"><Records key={name} name={name} type={type} /></Protected>
@@ -40,9 +41,7 @@ export default function App() {
       <Route path="/admin/orders/new" element={<Protected role="Admin"><OrderForm key="new" /></Protected>} />
       <Route path="/admin/orders/:id" element={<Protected role="Admin"><OrderDetail /></Protected>} />
       <Route path="/admin/orders/:id/edit" element={<Protected role="Admin"><OrderForm key="edit" /></Protected>} />
-      <Route path="/rider" element={
-        <Protected role="Rider"><AreaHome title="My Deliveries" path="/rider/summary" /></Protected>
-      } />
+      <Route path="/rider" element={<Protected role="Rider"><RiderHome /></Protected>} />
       <Route path="*" element={<Navigate to={user ? homeFor(user) : '/login'} replace />} />
     </Routes>
   );

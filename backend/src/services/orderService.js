@@ -57,9 +57,15 @@ async function saveItems(db, orderId, items) {
      FROM (SELECT sum(line_total) AS sum FROM order_items WHERE order_id = $1) s
      WHERE order_id = $1`,
     [orderId]);
+  // Every order has one payment row that follows its total
+  await db.query(
+    `INSERT INTO payments (order_id, amount_due)
+     SELECT order_id, total_amount FROM orders WHERE order_id = $1
+     ON CONFLICT (order_id) DO UPDATE SET amount_due = EXCLUDED.amount_due`,
+    [orderId]);
 }
 
-function addHistory(db, orderId, oldStatus, newStatus, userId, note = null) {
+export function addHistory(db, orderId, oldStatus, newStatus, userId, note = null) {
   return db.query(
     `INSERT INTO order_history (order_id, old_status, new_status, changed_by, note)
      VALUES ($1, $2, $3, $4, $5)`,
@@ -67,7 +73,7 @@ function addHistory(db, orderId, oldStatus, newStatus, userId, note = null) {
 }
 
 // Locks the order row so two changes cannot happen at the same moment
-async function lockOrder(db, orderId) {
+export async function lockOrder(db, orderId) {
   const { rows } = await db.query('SELECT * FROM orders WHERE order_id = $1 FOR UPDATE', [id(orderId)]);
   if (!rows[0]) fail('Order not found.', 404);
   return rows[0];
@@ -98,7 +104,14 @@ export async function getOrder(orderId) {
   const history = await pool.query(
     `SELECT h.*, u.username FROM order_history h JOIN users u ON u.user_id = h.changed_by
      WHERE order_id = $1 ORDER BY history_id`, key);
-  return { ...rows[0], items: items.rows, history: history.rows };
+  const attempts = await pool.query(
+    `SELECT d.*, r.name AS rider_name FROM deliveries d JOIN riders r USING (rider_id)
+     WHERE order_id = $1 ORDER BY delivery_id`, key);
+  const payment = await pool.query('SELECT * FROM payments WHERE order_id = $1', key);
+  return {
+    ...rows[0], items: items.rows, history: history.rows,
+    attempts: attempts.rows, payment: payment.rows[0],
+  };
 }
 
 export async function createOrder(body, userId) {
@@ -149,17 +162,25 @@ export async function confirmOrder(orderId, customerAgreed, userId) {
   });
 }
 
-export async function cancelOrder(orderId, reasonText, userId) {
-  const reason = text(reasonText, 'Cancel reason');
+export async function cancelOrder(orderId, body, userId) {
+  const reason = text(body.reason, 'Cancel reason');
   await transaction(async (db) => {
     const order = await lockOrder(db, orderId);
-    // Sprint 3 adds the Assigned and Failed Delivery cases
-    if (!['Pending', 'Confirmed'].includes(order.order_status)) {
-      fail('This order cannot be cancelled.', 409);
+    const from = order.order_status;
+    if (!['Pending', 'Confirmed', 'Assigned', 'Failed Delivery'].includes(from)) {
+      fail('This order cannot be cancelled. A picked up order must be delivered or failed.', 409);
     }
+    // After a failed delivery, say what happened to the goods
+    const returnNote = text(body.return_note, 'Note about the items',
+      { required: from === 'Failed Delivery' });
     await db.query(
-      `UPDATE orders SET order_status = 'Cancelled', cancel_reason = $1 WHERE order_id = $2`,
-      [reason, order.order_id]);
-    await addHistory(db, order.order_id, order.order_status, 'Cancelled', userId, reason);
+      `UPDATE orders SET order_status = 'Cancelled', cancel_reason = $1, return_note = $2
+       WHERE order_id = $3`, [reason, returnNote, order.order_id]);
+    await db.query(
+      `UPDATE deliveries SET outcome = 'Cancelled', ended_at = now()
+       WHERE order_id = $1 AND outcome = 'In Progress'`, [order.order_id]);
+    await db.query(
+      "UPDATE payments SET payment_status = 'Not Required' WHERE order_id = $1", [order.order_id]);
+    await addHistory(db, order.order_id, from, 'Cancelled', userId, reason);
   });
 }

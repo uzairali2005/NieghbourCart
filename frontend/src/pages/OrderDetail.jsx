@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api } from '../services/api.js';
+import AssignRider from './AssignRider.jsx';
 
 export default function OrderDetail() {
   const { id } = useParams();
@@ -24,7 +25,13 @@ export default function OrderDetail() {
 
   function cancel() {
     const reason = window.prompt('Why is this order being cancelled?');
-    if (reason) act('cancel', { reason });
+    if (!reason) return;
+    let return_note;
+    if (order.order_status === 'Failed Delivery') {
+      return_note = window.prompt('What happened to the items? (for example: returned to shop)');
+      if (!return_note) return;
+    }
+    act('cancel', { reason, return_note });
   }
 
   if (!order) return <p>{error || 'Loading…'}</p>;
@@ -70,8 +77,30 @@ export default function OrderDetail() {
           </div>
         </div>
       )}
-      {['Pending', 'Confirmed'].includes(order.order_status) && (
+      {['Confirmed', 'Assigned', 'Failed Delivery'].includes(order.order_status) && (
+        <AssignRider key={order.order_status} onAssign={(rider_id) => act('assign', { rider_id })} />
+      )}
+      {['Pending', 'Confirmed', 'Assigned', 'Failed Delivery'].includes(order.order_status) && (
         <button onClick={cancel}>Cancel order</button>
+      )}
+
+      {order.attempts.length > 0 && (
+        <>
+          <h2>Delivery attempts</h2>
+          <ul>
+            {order.attempts.map((a) => (
+              <li key={a.delivery_id}>
+                {a.rider_name}: {a.outcome}{a.failure_reason && ` (${a.failure_reason})`}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {order.payment?.amount_collected != null && (
+        <p>
+          Cash: PKR {order.payment.amount_collected} – {order.payment.payment_status}
+          {order.payment.difference_reason && ` (difference: ${order.payment.difference_reason})`}
+        </p>
       )}
 
       <h2>History</h2>

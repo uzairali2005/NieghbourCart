@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import * as orders from '../services/orderService.js';
+import { assignRider } from '../services/deliveryService.js';
 
 const router = Router();
 const sendOrder = async (res, orderId, status = 200) =>
@@ -22,7 +23,12 @@ router.post('/:id/confirm', async (req, res) => {
   await sendOrder(res, req.params.id);
 });
 router.post('/:id/cancel', async (req, res) => {
-  await orders.cancelOrder(req.params.id, req.body?.reason, req.user.user_id);
+  await orders.cancelOrder(req.params.id, req.body ?? {}, req.user.user_id);
+  await sendOrder(res, req.params.id);
+});
+
+router.post('/:id/assign', async (req, res) => {
+  await assignRider(req.params.id, req.body?.rider_id, req.user.user_id);
   await sendOrder(res, req.params.id);
 });
 

@@ -73,7 +73,7 @@ export default function Riders() {
       )}
       <div className="table">
         <table>
-          <thead><tr><th>Name</th><th>Phone</th><th>Account</th><th>Availability</th><th /></tr></thead>
+          <thead><tr><th>Name</th><th>Phone</th><th>Account</th><th>Availability</th><th>Active orders</th><th /></tr></thead>
           <tbody>
             {riders.map((r) => (
               <tr key={r.rider_id}>
@@ -88,6 +88,7 @@ export default function Riders() {
                     <option>Unavailable</option>
                   </select>
                 </td>
+                <td>{r.active_orders}</td>
                 <td className="actions">
                   <button onClick={() => setEdit(r)}>Edit</button>
                   <button onClick={() => resetPassword(r)}>Reset password</button>

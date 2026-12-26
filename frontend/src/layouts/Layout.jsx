@@ -18,6 +18,7 @@ export default function Layout({ children }) {
           <NavLink to="/admin/shops">Shops</NavLink>
           <NavLink to="/admin/zones">Zones</NavLink>
           <NavLink to="/admin/riders">Riders</NavLink>
+          <NavLink to="/admin/payments">Cash</NavLink>
         </nav>
       )}
       <main>{children}</main>

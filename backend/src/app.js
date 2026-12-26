@@ -9,6 +9,9 @@ import { requireLogin, requireRole } from './middleware/auth.js';
 import recordRoutes from './routes/records.js';
 import riderAccountRoutes from './routes/riders.js';
 import orderRoutes from './routes/orders.js';
+import deliveryRoutes from './routes/deliveries.js';
+import paymentRoutes from './routes/payments.js';
+import dashboardRoutes from './routes/dashboard.js';
 
 if (!process.env.SESSION_SECRET || process.env.SESSION_SECRET.length < 32) {
   throw new Error('Set SESSION_SECRET (at least 32 characters) in backend/.env');
@@ -18,7 +21,6 @@ const PgStore = connectPgSimple(session);
 const isProduction = process.env.NODE_ENV === 'production';
 
 export const app = express();
-
 if (isProduction) app.set('trust proxy', 1); // needed for secure cookies behind a host's proxy
 
 app.use(express.json({ limit: '100kb' }));
@@ -44,6 +46,9 @@ app.use('/api/rider', riderRoutes);
 const adminOnly = [requireLogin, requireRole('Admin')];
 app.use('/api/riders', adminOnly, riderAccountRoutes);
 app.use('/api/orders', adminOnly, orderRoutes);
+app.use('/api/dashboard', adminOnly, dashboardRoutes);
+app.use('/api/deliveries', requireLogin, requireRole('Rider'), deliveryRoutes);
+app.use('/api/payments', requireLogin, paymentRoutes); // roles are checked per route
 for (const [name, router] of Object.entries(recordRoutes)) {
   app.use(`/api/${name}`, adminOnly, router);
 }
@@ -70,6 +75,4 @@ app.use((err, req, res, next) => {
     message: err.expose ? err.message
       : status < 500 ? 'The request was not valid.' : 'Something went wrong.',
   });
-   
 });
- export default app;

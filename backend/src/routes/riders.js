@@ -7,7 +7,9 @@ import { fail, id, oneOf, phone, text } from '../validators/index.js';
 
 const router = Router();
 const AVAILABILITY = ['Available', 'Unavailable'];
-const SELECT = `SELECT r.*, u.username, u.account_status
+const SELECT = `SELECT r.*, u.username, u.account_status,
+                  (SELECT count(*)::int FROM deliveries d
+                   WHERE d.rider_id = r.rider_id AND d.outcome = 'In Progress') AS active_orders
                 FROM riders r JOIN users u USING (user_id)`;
 
 async function findRider(riderId, db = pool) {
@@ -44,6 +46,9 @@ router.put('/:id', async (req, res) => {
   const name = text(b.name, 'Name', { max: 100 });
   const number = phone(b.phone);
   const status = oneOf(b.account_status, ['Active', 'Inactive'], 'account status');
+  if (status === 'Inactive' && rider.active_orders > 0) {
+    fail('Reassign this Rider’s active orders before deactivating.', 409);
+  }
   await transaction(async (db) => {
     await db.query(
       `UPDATE riders SET name = $1, phone = $2,
