@@ -68,6 +68,12 @@ app.use((err, req, res, next) => {
   if (err.code === '23505') {
     return res.status(409).json({ success: false, message: 'This is already saved (duplicate).' });
   }
+  if (err.code === '23503' && req.method === 'DELETE') {
+    return res.status(409).json({
+      success: false,
+      message: 'This cannot be deleted because it is part of past orders. Set it to Inactive instead, if it has that option.',
+    });
+  }
   const status = err.status ?? 500;
   if (status >= 500) console.error(err);
   res.status(status).json({

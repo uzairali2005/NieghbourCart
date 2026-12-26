@@ -34,6 +34,12 @@ export default function Riders() {
     }
   }
 
+  function remove(rider) {
+    if (window.confirm(`Delete ${rider.name}? This cannot be undone.`)) {
+      send(`/riders/${rider.rider_id}`, 'DELETE', undefined, () => setEdit(null));
+    }
+  }
+
   return (
     <>
       <h1>Riders</h1>
@@ -92,6 +98,7 @@ export default function Riders() {
                 <td className="actions">
                   <button onClick={() => setEdit(r)}>Edit</button>
                   <button onClick={() => resetPassword(r)}>Reset password</button>
+                  <button className="danger" onClick={() => remove(r)}>Delete</button>
                 </td>
               </tr>
             ))}

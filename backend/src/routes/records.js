@@ -42,6 +42,13 @@ function recordRouter({ table, key, searchColumns, orderBy, clean }) {
     res.json({ success: true, data: rows[0] });
   });
 
+  // A record used in any order cannot be deleted (the database refuses, see app.js)
+  router.delete('/:id', async (req, res) => {
+    const { rowCount } = await pool.query(`DELETE FROM ${table} WHERE ${key} = $1`, [id(req.params.id)]);
+    if (!rowCount) fail('Record not found.', 404);
+    res.json({ success: true, message: 'Deleted.' });
+  });
+
   return router;
 }
 

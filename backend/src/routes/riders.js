@@ -84,4 +84,13 @@ router.post('/:id/reset-password', async (req, res) => {
   res.json({ success: true, message: 'Password changed.' });
 });
 
+// Only for a Rider added by mistake. One with delivery history must be deactivated instead.
+router.delete('/:id', async (req, res) => {
+  const rider = await findRider(req.params.id);
+  // Deleting the login also deletes the Rider profile
+  await pool.query('DELETE FROM users WHERE user_id = $1', [rider.user_id]);
+  await pool.query("DELETE FROM session WHERE sess->>'userId' = $1", [String(rider.user_id)]);
+  res.json({ success: true, message: 'Rider deleted.' });
+});
+
 export default router;

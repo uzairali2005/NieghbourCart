@@ -41,6 +41,19 @@ export default function Records({ name, type }) {
     window.scrollTo(0, 0);
   }
 
+  async function remove(row) {
+    const label = row[type.columns[0]];
+    if (!window.confirm(`Delete ${label}? This cannot be undone.`)) return;
+    try {
+      await api(`/${name}/${row[type.key]}`, { method: 'DELETE' });
+      reset();
+      load();
+    } catch (err) {
+      setError(err.message);
+      window.scrollTo(0, 0);
+    }
+  }
+
   const labelOf = (column) => type.fields.find(([f]) => f === column)[1];
 
   return (
@@ -68,7 +81,10 @@ export default function Records({ name, type }) {
             {rows.map((row) => (
               <tr key={row[type.key]}>
                 {type.columns.map((c) => <td key={c}>{row[c]}</td>)}
-                <td><button onClick={() => edit(row)}>Edit</button></td>
+                <td className="actions">
+                  <button onClick={() => edit(row)}>Edit</button>
+                  <button className="danger" onClick={() => remove(row)}>Delete</button>
+                </td>
               </tr>
             ))}
           </tbody>
