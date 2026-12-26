@@ -46,6 +46,12 @@ export default function OrderDetail() {
         <Status value={order.order_status} />
       </div>
       <Steps status={order.order_status} />
+      {order.order_status === 'Cancelled' && (
+        <div className="error">
+          <strong>Cancelled:</strong> {order.cancel_reason}
+          {order.return_note && <div>Items: {order.return_note}</div>}
+        </div>
+      )}
       <div className="grid">
         <div className="slip">
           <h3>{order.shop_name}</h3>

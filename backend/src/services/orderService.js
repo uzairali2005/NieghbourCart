@@ -82,8 +82,17 @@ export async function lockOrder(db, orderId) {
 export async function listOrders({ search = '', status = '' }) {
   const { rows } = await pool.query(
     `SELECT o.order_id, o.order_status, o.total_amount, o.created_at,
-            c.name AS customer_name, o.contact_phone, s.shop_name
+            c.name AS customer_name, o.contact_phone, s.shop_name,
+            o.cancel_reason, o.return_note,
+            d.rider_name, d.failure_reason, p.amount_collected, p.difference_reason,
+            (SELECT max(changed_at) FROM order_history h WHERE h.order_id = o.order_id) AS last_change
      FROM orders o JOIN customers c USING (customer_id) JOIN shops s USING (shop_id)
+     LEFT JOIN payments p ON p.order_id = o.order_id
+     LEFT JOIN LATERAL (
+       SELECT r.name AS rider_name, dl.failure_reason
+       FROM deliveries dl JOIN riders r USING (rider_id)
+       WHERE dl.order_id = o.order_id ORDER BY dl.delivery_id DESC LIMIT 1
+     ) d ON true
      WHERE ($1 = '' OR o.order_status = $1)
        AND (c.name ILIKE $2 OR o.contact_phone ILIKE $2 OR o.order_id::text = $3)
      ORDER BY o.order_id DESC LIMIT 200`,

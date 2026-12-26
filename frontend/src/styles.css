@@ -149,3 +149,6 @@ td button, td select { min-height: 2.2rem; }
 /* Login: English and Urdu share one left edge */
 .pitch h1 { font-size: clamp(2rem, 3.4vw, 2.9rem); line-height: 1.15; max-width: 19ch; }
 .pitch [lang='ur'] { text-align: left; max-width: 40ch; }
+
+.story { min-width: 16rem; }
+.story small { display: block; }

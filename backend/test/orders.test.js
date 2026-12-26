@@ -91,3 +91,13 @@ test('Admin registers a Rider, who cannot see orders', async () => {
   const login = await call('POST', '/auth/login', { username: 'test_newrider', password: PASSWORD }, null);
   assert.equal((await call('GET', '/orders', null, login.setCookie)).status, 403);
 });
+
+test('a cancelled order shows its reason in the list and on the dashboard', async () => {
+  const { data } = await call('POST', '/orders', orderBody());
+  await call('POST', `/orders/${data.order_id}/cancel`, { reason: 'Changed mind' });
+  const listed = (await call('GET', `/orders?search=${data.order_id}`)).data.find((o) => o.order_id === data.order_id);
+  assert.equal(listed.cancel_reason, 'Changed mind');
+  assert.ok(listed.last_change);
+  const dashboard = (await call('GET', '/dashboard')).data;
+  assert.ok(dashboard.cancelled.some((o) => o.order_id === data.order_id && o.cancel_reason === 'Changed mind'));
+});

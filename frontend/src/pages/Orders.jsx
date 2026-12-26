@@ -4,6 +4,25 @@ import { api } from '../services/api.js';
 import Field from './Field.jsx';
 import Status from '../components/Status.jsx';
 
+// One plain sentence about where an order got to, or why it stopped
+function whatHappened(o) {
+  const rider = o.rider_name ?? 'the Rider';
+  switch (o.order_status) {
+    case 'Pending': return 'Waiting to be confirmed';
+    case 'Confirmed': return 'Waiting for a Rider';
+    case 'Assigned': return `Given to ${rider}`;
+    case 'Picked Up': return `${rider} has the items`;
+    case 'Out for Delivery': return `${rider} is on the way`;
+    case 'Delivered':
+      return `${rider} delivered, took PKR ${o.amount_collected}`
+        + (o.difference_reason ? ` (${o.difference_reason})` : '');
+    case 'Failed Delivery': return `${rider} could not deliver: ${o.failure_reason}`;
+    case 'Cancelled':
+      return `Cancelled: ${o.cancel_reason}` + (o.return_note ? `. Items: ${o.return_note}` : '');
+    default: return '';
+  }
+}
+
 export default function Orders() {
   const [orders, setOrders] = useState([]);
   const [search, setSearch] = useState('');
@@ -32,7 +51,7 @@ export default function Orders() {
       {orders.length === 0 && <p className="empty">No orders match. Change the search, or add a new order.</p>}
       <div className="table" hidden={orders.length === 0}>
         <table>
-          <thead><tr><th>No.</th><th>Customer</th><th>Shop</th><th>Total (PKR)</th><th>Status</th></tr></thead>
+          <thead><tr><th>No.</th><th>Customer</th><th>Shop</th><th>Total (PKR)</th><th>Status</th><th>What happened</th></tr></thead>
           <tbody>
             {orders.map((o) => (
               <tr key={o.order_id}>
@@ -41,6 +60,15 @@ export default function Orders() {
                 <td>{o.shop_name}</td>
                 <td>{o.total_amount}</td>
                 <td><Status value={o.order_status} /></td>
+                <td className="story">
+                  {whatHappened(o)}
+                  {o.last_change && (
+                    <small className="muted">
+                      {new Date(o.last_change).toLocaleString('en-PK',
+                        { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}
+                    </small>
+                  )}
+                </td>
               </tr>
             ))}
           </tbody>

@@ -64,6 +64,26 @@ export default function Dashboard() {
           </table>
         </div>
       )}
+
+      {data.cancelled?.length > 0 && (
+        <>
+          <h2>Cancelled today</h2>
+          <div className="table">
+            <table>
+              <thead><tr><th>No.</th><th>Customer</th><th>Reason</th></tr></thead>
+              <tbody>
+                {data.cancelled.map((o) => (
+                  <tr key={o.order_id}>
+                    <td><Link to={`/admin/orders/${o.order_id}`}>#{o.order_id}</Link></td>
+                    <td>{o.customer_name}</td>
+                    <td>{o.cancel_reason}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
     </>
   );
 }
