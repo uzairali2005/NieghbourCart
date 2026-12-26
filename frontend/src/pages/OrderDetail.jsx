@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api } from '../services/api.js';
 import AssignRider from './AssignRider.jsx';
+import Status from '../components/Status.jsx';
+import Steps from '../components/Steps.jsx';
 
 export default function OrderDetail() {
   const { id } = useParams();
@@ -38,31 +40,34 @@ export default function OrderDetail() {
 
   return (
     <>
-      <h1>Order #{order.order_id} – {order.order_status}</h1>
-      <div className="card">
-        <div><strong>{order.customer_name}</strong>, {order.contact_phone}</div>
-        <div>{order.delivery_address}{order.landmark && ` (near ${order.landmark})`}</div>
-        {order.delivery_note && <div>Note: {order.delivery_note}</div>}
-        <div>Shop: {order.shop_name} · Zone: {order.zone_name} · Came by: {order.order_source}</div>
+      <div className="head">
+        <h1>Order #{order.order_id}</h1>
+        <Status value={order.order_status} />
       </div>
-      <div className="table">
-        <table>
-          <thead><tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th><th>Substitute</th></tr></thead>
-          <tbody>
+      <Steps status={order.order_status} />
+      <div className="grid">
+        <div className="slip">
+          <h3>{order.shop_name}</h3>
+          <ul className="lines">
             {order.items.map((i) => (
-              <tr key={i.order_item_id}>
-                <td>{i.product_name}</td>
-                <td>{i.quantity} {i.unit}</td>
-                <td>{i.unit_price}</td>
-                <td>{i.line_total}</td>
-                <td>{i.allow_substitute ? 'Yes' : 'No'}</td>
-              </tr>
+              <li key={i.order_item_id}>
+                <span>{Number(i.quantity)} {i.unit} {i.product_name}
+                  {i.allow_substitute && <small className="muted"> (substitute OK)</small>}</span>
+                <span>{i.line_total}</span>
+              </li>
             ))}
-          </tbody>
-        </table>
+            <li><span>Delivery, {order.zone_name}</span><span>{order.delivery_fee}</span></li>
+          </ul>
+          <div className="total"><span>Total</span><span className="money">PKR {order.total_amount}</span></div>
+        </div>
+        <div className="card">
+          <h3>{order.customer_name}</h3>
+          <div>{order.contact_phone}</div>
+          <div>{order.delivery_address}{order.landmark && ` (near ${order.landmark})`}</div>
+          {order.delivery_note && <div>Note: {order.delivery_note}</div>}
+          <div className="muted">Order came by {order.order_source.toLowerCase()}</div>
+        </div>
       </div>
-      <p>Items: PKR {order.items_subtotal} + delivery: PKR {order.delivery_fee} =
-        <strong> PKR {order.total_amount}</strong></p>
 
       {error && <p className="error" role="alert">{error}</p>}
       {order.order_status === 'Pending' && (
@@ -72,7 +77,7 @@ export default function OrderDetail() {
             I checked the shop, and the customer agreed to PKR {order.total_amount}
           </label>
           <div className="actions">
-            <button disabled={!agreed} onClick={() => act('confirm', { customer_agreed: true })}>Confirm order</button>
+            <button className="primary" disabled={!agreed} onClick={() => act('confirm', { customer_agreed: true })}>Confirm order</button>
             <Link className="button" to={`/admin/orders/${id}/edit`}>Edit</Link>
           </div>
         </div>
@@ -81,7 +86,7 @@ export default function OrderDetail() {
         <AssignRider key={order.order_status} onAssign={(rider_id) => act('assign', { rider_id })} />
       )}
       {['Pending', 'Confirmed', 'Assigned', 'Failed Delivery'].includes(order.order_status) && (
-        <button onClick={cancel}>Cancel order</button>
+        <button className="danger" onClick={cancel}>Cancel order</button>
       )}
 
       {order.attempts.length > 0 && (

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../services/api.js';
+import Status from '../components/Status.jsx';
 
 export default function Dashboard() {
   const [data, setData] = useState(null);
@@ -21,39 +22,48 @@ export default function Dashboard() {
 
   return (
     <>
-      <h1>Dashboard</h1>
+      <div className="head">
+        <h1>Today</h1>
+        <Link className="button primary" to="/admin/orders/new">New order</Link>
+      </div>
       {error && <p className="error">{error}</p>}
-      <div className="grid">
-        <div className="card"><span>Active orders</span><strong>{data.active.length}</strong></div>
-        <div className="card"><span>Failed deliveries</span><strong>{failed}</strong></div>
-        <div className="card">
-          <span><Link to="/admin/payments">Cash not yet checked</Link></span>
-          <strong>PKR {data.cash.amount} ({data.cash.total})</strong>
-        </div>
+      <div className="summary">
+        <div><span className="money">{data.active.length}</span>active orders</div>
+        <div className={failed ? 'alert' : ''}><span className="money">{failed}</span>failed deliveries</div>
+        <div><span className="money">PKR {data.cash.amount}</span>
+          <Link to="/admin/payments">cash not yet checked</Link></div>
       </div>
 
-      <h2>Today’s new orders</h2>
-      <p>{data.today.length
-        ? data.today.map((t) => `${t.order_status}: ${t.total}`).join(' · ')
-        : 'No orders yet today.'}</p>
+      <h2>New today</h2>
+      {data.today.length ? (
+        <div className="actions">
+          {data.today.map((t) => (
+            <span key={t.order_status}><Status value={t.order_status} /> {t.total}</span>
+          ))}
+        </div>
+      ) : <p className="muted">No new orders yet today.</p>}
 
       <h2>Active orders</h2>
-      <div className="table">
-        <table>
-          <thead><tr><th>No.</th><th>Customer</th><th>Status</th><th>Rider</th><th>Total (PKR)</th></tr></thead>
-          <tbody>
-            {data.active.map((o) => (
-              <tr key={o.order_id}>
-                <td><Link to={`/admin/orders/${o.order_id}`}>#{o.order_id}</Link></td>
-                <td>{o.customer_name}</td>
-                <td>{o.order_status}</td>
-                <td>{o.rider_name ?? '–'}</td>
-                <td>{o.total_amount}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      {data.active.length === 0 ? (
+        <p className="empty">Nothing is waiting. When a customer calls or messages, add a new order.</p>
+      ) : (
+        <div className="table">
+          <table>
+            <thead><tr><th>No.</th><th>Customer</th><th>Status</th><th>Rider</th><th>Total (PKR)</th></tr></thead>
+            <tbody>
+              {data.active.map((o) => (
+                <tr key={o.order_id}>
+                  <td><Link to={`/admin/orders/${o.order_id}`}>#{o.order_id}</Link></td>
+                  <td>{o.customer_name}</td>
+                  <td><Status value={o.order_status} /></td>
+                  <td>{o.rider_name ?? 'Not assigned'}</td>
+                  <td>{o.total_amount}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </>
   );
 }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../services/api.js';
+import Status from '../components/Status.jsx';
 
 export default function Payments() {
   const [payments, setPayments] = useState([]);
@@ -24,7 +25,8 @@ export default function Payments() {
     <>
       <h1>Cash</h1>
       {error && <p className="error" role="alert">{error}</p>}
-      <div className="table">
+      {payments.length === 0 && <p className="empty">No cash yet. It appears here after a rider delivers an order.</p>}
+      <div className="table" hidden={payments.length === 0}>
         <table>
           <thead>
             <tr><th>Order</th><th>Rider</th><th>Due</th><th>Collected</th><th>Status</th><th /></tr>
@@ -36,9 +38,9 @@ export default function Payments() {
                 <td>{p.rider_name}</td>
                 <td>{p.amount_due}</td>
                 <td>{p.amount_collected}{p.difference_reason && ` (${p.difference_reason})`}</td>
-                <td>{p.payment_status}</td>
+                <td><Status value={p.payment_status} /></td>
                 <td>{p.payment_status === 'Handed Over' && (
-                  <button onClick={() => verify(p)}>I received it</button>
+                  <button className="primary" onClick={() => verify(p)}>I received it</button>
                 )}</td>
               </tr>
             ))}

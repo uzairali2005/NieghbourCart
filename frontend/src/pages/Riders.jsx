@@ -51,7 +51,7 @@ export default function Riders() {
               onChange={(v) => setEdit({ ...edit, account_status: v })} />
           </div>
           <div className="actions">
-            <button>Save</button>
+            <button className="primary">Save</button>
             <button type="button" onClick={() => setEdit(null)}>Cancel</button>
           </div>
         </form>
@@ -68,7 +68,7 @@ export default function Riders() {
             <Field label="Temporary password" type="password" value={form.password}
               onChange={set('password')} autoComplete="new-password" minLength={8} required />
           </div>
-          <div className="actions"><button>Register</button></div>
+          <div className="actions"><button className="primary">Register</button></div>
         </form>
       )}
       <div className="table">

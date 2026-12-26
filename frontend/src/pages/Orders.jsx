@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../services/api.js';
 import Field from './Field.jsx';
+import Status from '../components/Status.jsx';
 
 export default function Orders() {
   const [orders, setOrders] = useState([]);
@@ -17,8 +18,10 @@ export default function Orders() {
 
   return (
     <>
-      <h1>Orders</h1>
-      <p><Link className="button" to="/admin/orders/new">New order</Link></p>
+      <div className="head">
+        <h1>Orders</h1>
+        <Link className="button primary" to="/admin/orders/new">New order</Link>
+      </div>
       <div className="card grid">
         <Field label="Search (name, phone or order number)" value={search} onChange={setSearch} />
         <Field label="Status" value={status} onChange={setStatus}
@@ -26,7 +29,8 @@ export default function Orders() {
             'Out for Delivery', 'Delivered', 'Failed Delivery', 'Cancelled']} />
       </div>
       {error && <p className="error">{error}</p>}
-      <div className="table">
+      {orders.length === 0 && <p className="empty">No orders match. Change the search, or add a new order.</p>}
+      <div className="table" hidden={orders.length === 0}>
         <table>
           <thead><tr><th>No.</th><th>Customer</th><th>Shop</th><th>Total (PKR)</th><th>Status</th></tr></thead>
           <tbody>
@@ -36,7 +40,7 @@ export default function Orders() {
                 <td>{o.customer_name}</td>
                 <td>{o.shop_name}</td>
                 <td>{o.total_amount}</td>
-                <td>{o.order_status}</td>
+                <td><Status value={o.order_status} /></td>
               </tr>
             ))}
           </tbody>

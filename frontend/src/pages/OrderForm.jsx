@@ -122,12 +122,12 @@ export default function OrderForm() {
           </div>
         </div>
       ))}
-      <button type="button" onClick={() => setItems([...items, newItem()])}>Add item</button>
+      <p><button type="button" onClick={() => setItems([...items, newItem()])}>Add item</button></p>
 
       <p>Items: PKR {subtotal.toFixed(2)} + delivery: PKR {fee.toFixed(2)} =
         <strong> PKR {(subtotal + fee).toFixed(2)}</strong></p>
       {error && <p className="error" role="alert">{error}</p>}
-      <button>Save order</button>
+      <button className="primary big">Save order</button>
     </form>
   );
 }

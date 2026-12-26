@@ -1,11 +1,84 @@
 import { useEffect, useState } from 'react';
 import { api } from '../services/api.js';
+import Steps from '../components/Steps.jsx';
 
 const NEXT = {
   Assigned: ['Picked Up', 'I picked up the items'],
   'Picked Up': ['Out for Delivery', 'I am going to the customer'],
   'Out for Delivery': ['Delivered', 'Delivered and cash taken'],
 };
+
+// One delivery. "panel" opens a small form for cash or for a problem.
+function DeliveryCard({ d, send }) {
+  const [panel, setPanel] = useState('');
+  const [amount, setAmount] = useState(d.total_amount);
+  const [reason, setReason] = useState('');
+  const [status, label] = NEXT[d.order_status];
+  const different = Number(amount) !== Number(d.total_amount);
+  const base = `/deliveries/${d.delivery_id}`;
+
+  function open(name) {
+    setPanel(name);
+    setReason('');
+  }
+
+  function submit(event) {
+    event.preventDefault();
+    if (panel === 'problem') send(`${base}/failure`, 'POST', { reason });
+    else {
+      send(`${base}/status`, 'PATCH',
+        { status: 'Delivered', amount_collected: amount, difference_reason: reason });
+    }
+  }
+
+  return (
+    <article>
+      <Steps status={d.order_status} from="Assigned" />
+      <div className="slip">
+        <h3>{d.customer_name}</h3>
+        <div>{d.delivery_address}{d.landmark && ` (near ${d.landmark})`}</div>
+        {d.delivery_note && <div>Note: {d.delivery_note}</div>}
+        <p className="muted">Order #{d.order_id}. Buy from {d.shop_name}, {d.shop_address}</p>
+        <ul className="lines">
+          {d.items.map((i, n) => (
+            <li key={n}>
+              <span>{i.name}{i.substitute && <small className="muted"> (substitute OK)</small>}</span>
+              <span>{Number(i.quantity)} {i.unit}</span>
+            </li>
+          ))}
+        </ul>
+        <div className="total"><span>Take cash</span><span className="money">PKR {d.total_amount}</span></div>
+      </div>
+
+      {panel ? (
+        <form className="card" onSubmit={submit}>
+          {panel === 'cash' && (
+            <label>Cash you took (PKR)
+              <input type="number" inputMode="decimal" min="0" step="0.01" required
+                value={amount} onChange={(e) => setAmount(e.target.value)} />
+            </label>
+          )}
+          {(panel === 'problem' || different) && (
+            <label>{panel === 'problem' ? 'What is the problem?' : 'Why is the amount different?'}
+              <input value={reason} required onChange={(e) => setReason(e.target.value)} />
+            </label>
+          )}
+          <button className="primary big">{panel === 'cash' ? 'Save delivery' : 'Send problem'}</button>
+          <button type="button" onClick={() => open('')}>Go back</button>
+        </form>
+      ) : (
+        <div className="card">
+          <button className="primary big" onClick={() => (status === 'Delivered'
+            ? open('cash') : send(`${base}/status`, 'PATCH', { status }))}>
+            {label}
+          </button>
+          <a className="button big" href={`tel:${d.contact_phone}`}>Call {d.contact_phone}</a>
+          <button className="danger" onClick={() => open('problem')}>Report a problem</button>
+        </div>
+      )}
+    </article>
+  );
+}
 
 export default function RiderHome() {
   const [deliveries, setDeliveries] = useState(null);
@@ -32,50 +105,16 @@ export default function RiderHome() {
     await load();
   }
 
-  function next(d) {
-    const [status] = NEXT[d.order_status];
-    const body = { status };
-    if (status === 'Delivered') {
-      const amount = window.prompt(`Cash taken (PKR). Amount due: ${d.total_amount}`, d.total_amount);
-      if (amount === null) return;
-      body.amount_collected = amount;
-      if (Number(amount) !== Number(d.total_amount)) {
-        body.difference_reason = window.prompt('Why is the amount different?');
-        if (!body.difference_reason) return;
-      }
-    }
-    send(`/deliveries/${d.delivery_id}/status`, 'PATCH', body);
-  }
-
-  function problem(d) {
-    const reason = window.prompt('What is the problem?');
-    if (reason) send(`/deliveries/${d.delivery_id}/failure`, 'POST', { reason });
-  }
-
   if (!deliveries) return <p>{error || 'Loading…'}</p>;
 
   return (
     <>
       <h1>My Deliveries</h1>
       {error && <p className="error" role="alert">{error}</p>}
-      {deliveries.length === 0 && <p>No deliveries now.</p>}
-      {deliveries.map((d) => (
-        <div className="card" key={d.delivery_id}>
-          <strong>Order #{d.order_id} – {d.order_status}</strong>
-          <div>Shop: {d.shop_name}, {d.shop_address}</div>
-          <div>To: {d.customer_name}, {d.delivery_address}{d.landmark && ` (near ${d.landmark})`}</div>
-          {d.delivery_note && <div>Note: {d.delivery_note}</div>}
-          <ul>
-            {d.items.map((i, n) => (
-              <li key={n}>{i.quantity} {i.unit} {i.name}{i.substitute && ' (substitute OK)'}</li>
-            ))}
-          </ul>
-          <div>Take <strong>PKR {d.total_amount}</strong></div>
-          <a className="button" href={`tel:${d.contact_phone}`}>Call {d.contact_phone}</a>
-          <button className="big" onClick={() => next(d)}>{NEXT[d.order_status][1]}</button>
-          <button onClick={() => problem(d)}>Report a problem</button>
-        </div>
-      ))}
+      {deliveries.length === 0 && (
+        <p className="empty">No deliveries right now. New ones appear here by themselves.</p>
+      )}
+      {deliveries.map((d) => <DeliveryCard key={d.delivery_id} d={d} send={send} />)}
 
       {cash.length > 0 && (
         <>
@@ -83,7 +122,7 @@ export default function RiderHome() {
           {cash.map((p) => (
             <div className="card" key={p.payment_id}>
               <div>Order #{p.order_id}: <strong>PKR {p.amount_collected}</strong></div>
-              <button onClick={() => send(`/payments/${p.payment_id}/handover`, 'PATCH')}>
+              <button className="primary" onClick={() => send(`/payments/${p.payment_id}/handover`, 'PATCH')}>
                 I gave this to the Admin
               </button>
             </div>

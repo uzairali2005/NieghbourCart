@@ -56,7 +56,7 @@ export default function Records({ name, type }) {
         </div>
         {error && <p className="error" role="alert">{error}</p>}
         <div className="actions">
-          <button>Save</button>
+          <button className="primary">Save</button>
           {editId && <button type="button" onClick={reset}>Cancel</button>}
         </div>
       </form>

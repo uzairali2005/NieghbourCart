@@ -18,7 +18,7 @@ export default function AssignRider({ onAssign }) {
         choices={[['', riders.length ? 'Choose…' : 'No Rider is available'],
           ...riders.map((r) => [r.rider_id, `${r.name} (${r.active_orders} of 3 active)`])]} />
       <div className="actions">
-        <button disabled={!riderId} onClick={() => onAssign(Number(riderId))}>Assign</button>
+        <button className="primary" disabled={!riderId} onClick={() => onAssign(Number(riderId))}>Assign</button>
       </div>
     </div>
   );
