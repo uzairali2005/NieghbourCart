@@ -8,12 +8,12 @@
   --line: #d3ddd6;
   --mint: #eef3ee;
   --paper: #fff;
-  --display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  --font: 'Baloo Bhaijaan 2', system-ui, sans-serif;
 }
 
 * { box-sizing: border-box; }
-body { margin: 0; font: 17px/1.55 'Figtree Variable', system-ui, sans-serif; background: var(--mint); color: var(--ink); }
-h1, h2, h3, .brand, .money { font-family: var(--display); letter-spacing: -0.01em; }
+body { margin: 0; font: 17px/1.55 var(--font); background: var(--mint); color: var(--ink); }
+h1, h2, h3, .brand, .money { font-family: var(--font); }
 h1 { font-size: 2.1rem; line-height: 1.15; margin: 0 0 1.25rem; font-weight: 750; }
 h2 { font-size: 1.3rem; margin: 2rem 0 0.75rem; }
 a { color: var(--green); text-underline-offset: 3px; }
@@ -101,7 +101,7 @@ td select { padding: 0.3rem 0.5rem; width: auto; }
 /* ---------- login ---------- */
 .signin { display: grid; grid-template-columns: 1.1fr 1fr; min-height: 100vh; }
 .pitch { background: var(--green); color: #fff; padding: clamp(2rem, 6vw, 5rem); display: flex; flex-direction: column; justify-content: center; gap: 1.5rem; }
-.pitch h1 { font-size: clamp(2.2rem, 4.5vw, 3.6rem); line-height: 1.05; margin: 0; max-width: 13ch; text-wrap: balance; }
+.pitch h1 { font-size: clamp(2.2rem, 4.5vw, 3.6rem); line-height: 1.05; margin: 0; max-width: 15ch; text-wrap: balance; }
 .pitch p { margin: 0; max-width: 40ch; color: #dcebe2; }
 .pitch .slip { color: var(--ink); max-width: 300px; rotate: -2deg; margin: 1rem 0 0; }
 .signin form { align-self: center; width: min(360px, 100% - 2rem); margin: 2rem auto; display: grid; gap: 1rem; }
@@ -122,28 +122,30 @@ td select { padding: 0.3rem 0.5rem; width: auto; }
 
 /* ---------- quantity: the count stands apart from the unit ---------- */
 .qty { display: inline-flex; align-items: center; gap: 0.35rem; white-space: nowrap; }
-.qty b { min-width: 1.9rem; padding: 0 0.4rem; border-radius: 6px; background: var(--mint); border: 1px solid var(--line); text-align: center; font-family: 'Figtree Variable', system-ui, sans-serif; font-size: 1rem; line-height: 1.7; }
+.qty b { min-width: 1.9rem; padding: 0 0.4rem; border-radius: 6px; background: var(--mint); border: 1px solid var(--line); text-align: center; font-size: 1rem; line-height: 1.7; }
 
 .history { list-style: none; margin: 0; padding: 0 1rem; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; }
 .history li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.7rem 0; border-bottom: 1px solid var(--line); }
 .history li:last-child { border-bottom: 0; }
 .history .end { display: grid; justify-items: end; gap: 0.25rem; }
 
-/* ---------- Urdu ---------- */
-/* Gulzar is a Nastaliq face with one weight, so size does the work instead of bold */
-:lang(ur) { font-family: 'Gulzar', 'Figtree Variable', serif; letter-spacing: 0; font-synthesis: none; }
-:lang(ur) :is(h1, h2, h3, button, input, select, .button, .money) { font-family: inherit; }
-.shell[lang='ur'] { font-size: 16px; line-height: 1.9; }
-.shell[lang='ur'] h1 { font-size: 1.55rem; line-height: 1.9; margin-bottom: 0.75rem; }
-.shell[lang='ur'] h2 { font-size: 1.2rem; line-height: 1.9; margin: 1.5rem 0 0.5rem; }
-.shell[lang='ur'] h3 { font-size: 1.15rem; line-height: 1.7; }
-.shell[lang='ur'] :is(button, .button, select, input) { line-height: 1.8; }
-.shell[lang='ur'] .big { padding: 0.55rem 1rem; font-size: 1.05rem; }
-.shell[lang='ur'] .money { font-size: 1.45rem; }
-.shell[lang='ur'] .brand { font-family: var(--display); }
+/* ---------- one family for English and Urdu ---------- */
+/* Every button and field has the same height, with its text in the middle */
+button, .button { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 2.75rem; padding-block: 0.25rem; line-height: 1.4; }
+input:not([type='checkbox']), select { min-height: 2.75rem; }
+td button, td select { min-height: 2.2rem; }
+.big { min-height: 3.4rem; padding-block: 0.4rem; }
+
+.name { display: grid; line-height: 1.15; text-align: left; }
+.name-ur { color: var(--mango); font-size: 0.82em; font-weight: 600; line-height: 1.4; text-align: left; }
+
+.shell[lang='ur'] { font-size: 18px; }
+.shell[lang='ur'] h1 { font-size: 1.8rem; }
 .both { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
-.urdu { font-size: 1.3rem; line-height: 2; text-align: start; }
+.urdu { font-size: 1.45rem; font-weight: 600; color: var(--mango) !important; text-align: start; }
 .top .actions { flex-wrap: nowrap; }
 .top button { white-space: nowrap; }
-.shell[lang=ur] .big { font-size: 1.18rem; }
-.shell[lang=ur] .steps li { font-size: 0.85rem; }
+
+/* Login: English and Urdu share one left edge */
+.pitch h1 { font-size: clamp(2rem, 3.4vw, 2.9rem); line-height: 1.15; max-width: 19ch; }
+.pitch [lang='ur'] { text-align: left; max-width: 40ch; }

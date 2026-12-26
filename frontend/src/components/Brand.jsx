@@ -6,7 +6,10 @@ export default function Brand() {
         <path d="M3 13h26l-3.5 14h-19z" fill="#f5b82e" />
         <path d="M12 18v4M20 18v4" stroke="#16251f" strokeWidth="2.5" strokeLinecap="round" />
       </svg>
-      NeighbourCart
+      <span className="name">
+        NeighbourCart
+        <span className="name-ur" lang="ur" dir="rtl">نیبر کارٹ</span>
+      </span>
     </span>
   );
 }

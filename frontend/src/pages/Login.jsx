@@ -25,9 +25,8 @@ export default function Login() {
     <div className="signin">
       <section className="pitch">
         <Brand />
-        <h1>Your corner shop, at your door.</h1>
-        <p className="urdu" lang="ur" dir="rtl">آپ کی گلی کی دکان، آپ کے دروازے پر</p>
-        <p>Send your list by message or phone. A rider buys it nearby and you pay in cash.</p>
+        <h1>Your neighbourhood shop, at your doorstep.</h1>
+        <p className="urdu" lang="ur" dir="rtl">آپ کے محلے کی دکان، آپ کی دہلیز پر</p>
         <div className="slip" aria-hidden="true">
           <h3>Today’s list</h3>
           <ul className="lines">
