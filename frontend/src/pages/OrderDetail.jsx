@@ -4,6 +4,7 @@ import { api } from '../services/api.js';
 import AssignRider from './AssignRider.jsx';
 import Status from '../components/Status.jsx';
 import Steps from '../components/Steps.jsx';
+import Quantity from '../components/Quantity.jsx';
 
 export default function OrderDetail() {
   const { id } = useParams();
@@ -51,7 +52,8 @@ export default function OrderDetail() {
           <ul className="lines">
             {order.items.map((i) => (
               <li key={i.order_item_id}>
-                <span>{Number(i.quantity)} {i.unit} {i.product_name}
+                <span>{i.product_name}{' '}
+                  <Quantity quantity={i.quantity} unit={i.unit} />
                   {i.allow_substitute && <small className="muted"> (substitute OK)</small>}</span>
                 <span>{i.line_total}</span>
               </li>

@@ -96,6 +96,9 @@ export default function OrderForm() {
       </div>
 
       <h2>Items</h2>
+      <datalist id="units">
+        {['kg', 'g', 'litre', 'ml', 'dozen', 'pack', 'piece'].map((u) => <option key={u} value={u} />)}
+      </datalist>
       {items.map((item) => (
         <div className="card" key={item.rowKey}>
           <div className="grid">
@@ -103,7 +106,7 @@ export default function OrderForm() {
               onChange={(v) => changeItem(item.rowKey, 'product_name', v)} />
             <Field label="Quantity" type="number" min="0.01" step="0.01" value={item.quantity} required
               onChange={(v) => changeItem(item.rowKey, 'quantity', v)} />
-            <Field label="Unit (kg, litre…)" value={item.unit}
+            <Field label="Unit (kg, litre, pack)" list="units" value={item.unit}
               onChange={(v) => changeItem(item.rowKey, 'unit', v)} />
             <Field label="Unit price (PKR)" type="number" min="0" step="0.01" value={item.unit_price} required
               onChange={(v) => changeItem(item.rowKey, 'unit_price', v)} />

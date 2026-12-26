@@ -120,13 +120,30 @@ td select { padding: 0.3rem 0.5rem; width: auto; }
   main { padding: 1.25rem 1rem; }
 }
 
+/* ---------- quantity: the count stands apart from the unit ---------- */
+.qty { display: inline-flex; align-items: center; gap: 0.35rem; white-space: nowrap; }
+.qty b { min-width: 1.9rem; padding: 0 0.4rem; border-radius: 6px; background: var(--mint); border: 1px solid var(--line); text-align: center; font-family: 'Figtree Variable', system-ui, sans-serif; font-size: 1rem; line-height: 1.7; }
+
+.history { list-style: none; margin: 0; padding: 0 1rem; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; }
+.history li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.7rem 0; border-bottom: 1px solid var(--line); }
+.history li:last-child { border-bottom: 0; }
+.history .end { display: grid; justify-items: end; gap: 0.25rem; }
+
 /* ---------- Urdu ---------- */
-:lang(ur) { font-family: 'Noto Nastaliq Urdu', 'Figtree Variable', serif; letter-spacing: 0; }
+/* Gulzar is a Nastaliq face with one weight, so size does the work instead of bold */
+:lang(ur) { font-family: 'Gulzar', 'Figtree Variable', serif; letter-spacing: 0; font-synthesis: none; }
 :lang(ur) :is(h1, h2, h3, button, input, select, .button, .money) { font-family: inherit; }
-.shell[lang='ur'] { line-height: 2.2; }
-.shell[lang='ur'] :is(h1, h2, h3) { line-height: 2; }
+.shell[lang='ur'] { font-size: 16px; line-height: 1.9; }
+.shell[lang='ur'] h1 { font-size: 1.55rem; line-height: 1.9; margin-bottom: 0.75rem; }
+.shell[lang='ur'] h2 { font-size: 1.2rem; line-height: 1.9; margin: 1.5rem 0 0.5rem; }
+.shell[lang='ur'] h3 { font-size: 1.15rem; line-height: 1.7; }
+.shell[lang='ur'] :is(button, .button, select, input) { line-height: 1.8; }
+.shell[lang='ur'] .big { padding: 0.55rem 1rem; font-size: 1.05rem; }
+.shell[lang='ur'] .money { font-size: 1.45rem; }
 .shell[lang='ur'] .brand { font-family: var(--display); }
 .both { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
-.urdu { font-size: 1.35rem; line-height: 2.2; text-align: start; }
+.urdu { font-size: 1.3rem; line-height: 2; text-align: start; }
 .top .actions { flex-wrap: nowrap; }
 .top button { white-space: nowrap; }
+.shell[lang=ur] .big { font-size: 1.18rem; }
+.shell[lang=ur] .steps li { font-size: 0.85rem; }

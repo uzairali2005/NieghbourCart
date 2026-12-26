@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../services/api.js';
 import Steps from '../components/Steps.jsx';
 import { REASONS, useLanguage } from '../i18n.jsx';
+import Quantity from '../components/Quantity.jsx';
 
 const NEXT = {
   Assigned: ['Picked Up', 'pickedUp'],
@@ -37,7 +38,7 @@ function Reason({ kind, label, value, onChange }) {
 
 // One delivery. "panel" opens a small form for cash or for a problem.
 function DeliveryCard({ d, send }) {
-  const { t, status: statusName } = useLanguage();
+  const { lang, t, status: statusName } = useLanguage();
   const [panel, setPanel] = useState('');
   const [amount, setAmount] = useState(d.total_amount);
   const [reason, setReason] = useState('');
@@ -74,7 +75,7 @@ function DeliveryCard({ d, send }) {
           {d.items.map((i, n) => (
             <li key={n}>
               <span><bdi>{i.name}</bdi>{i.substitute && <small className="muted"> ({t('substitute')})</small>}</span>
-              <span dir="ltr">{Number(i.quantity)} {i.unit}</span>
+              <Quantity quantity={i.quantity} unit={i.unit} urdu={lang === 'ur'} />
             </li>
           ))}
         </ul>
@@ -168,24 +169,25 @@ export default function RiderHome() {
       {history.length > 0 && (
         <>
           <h2>{t('done')}</h2>
-          <div className="table">
-            <table>
-              <thead><tr><th>{t('order')}</th><th>{t('area')}</th><th>{t('cash')}</th></tr></thead>
-              <tbody>
-                {history.map((h) => (
-                  <tr key={h.delivery_id}>
-                    <td><bdi dir="ltr">#{h.order_id}</bdi><br /><small className="muted">
-                      {new Date(h.ended_at).toLocaleString(lang === 'ur' ? 'ur-PK' : 'en-PK', { dateStyle: 'medium', timeStyle: 'short' })}
-                    </small></td>
-                    <td><bdi>{h.zone_name}</bdi></td>
-                    <td>{h.amount_collected}<br /><span className={`status s-${h.payment_status.toLowerCase().replaceAll(' ', '-')}`}>
-                      {statusName(h.payment_status)}
-                    </span></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <ul className="history">
+            {history.map((h) => (
+              <li key={h.delivery_id}>
+                <div>
+                  <div><bdi dir="ltr">#{h.order_id}</bdi> <bdi>{h.zone_name}</bdi></div>
+                  <small className="muted">
+                    {new Date(h.ended_at).toLocaleString(lang === 'ur' ? 'ur-PK' : 'en-PK',
+                      { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}
+                  </small>
+                </div>
+                <div className="end">
+                  <strong dir="ltr">PKR {h.amount_collected}</strong>
+                  <span className={`status s-${h.payment_status.toLowerCase().replaceAll(' ', '-')}`}>
+                    {statusName(h.payment_status)}
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ul>
         </>
       )}
     </>
