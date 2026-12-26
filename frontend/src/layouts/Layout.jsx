@@ -1,6 +1,7 @@
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import Brand from '../components/Brand.jsx';
+import { useLanguage } from '../i18n.jsx';
 
 const LINKS = [
   ['/admin', 'Today'], ['/admin/orders', 'Orders'], ['/admin/payments', 'Cash'],
@@ -10,13 +11,19 @@ const LINKS = [
 
 export default function Layout({ children }) {
   const { user, logout } = useAuth();
+  const { lang, toggle, t } = useLanguage();
 
   if (user.role !== 'Admin') {
     return (
-      <div className="shell rider">
+      <div className="shell rider" lang={lang} dir={lang === 'ur' ? 'rtl' : 'ltr'}>
         <header className="top">
-          <Brand />
-          <button onClick={logout}>Log out</button>
+          <span dir="ltr"><Brand /></span>
+          <div className="actions">
+            <button onClick={toggle} lang={lang === 'ur' ? 'en' : 'ur'}>
+              {lang === 'ur' ? 'English' : 'اردو'}
+            </button>
+            <button onClick={logout}>{t('logout')}</button>
+          </div>
         </header>
         <main>{children}</main>
       </div>

@@ -26,6 +26,7 @@ export default function Login() {
       <section className="pitch">
         <Brand />
         <h1>Your corner shop, at your door.</h1>
+        <p className="urdu" lang="ur" dir="rtl">آپ کی گلی کی دکان، آپ کے دروازے پر</p>
         <p>Send your list by message or phone. A rider buys it nearby and you pay in cash.</p>
         <div className="slip" aria-hidden="true">
           <h3>Today’s list</h3>
@@ -38,14 +39,14 @@ export default function Login() {
         </div>
       </section>
       <form onSubmit={handleSubmit}>
-        <h2>Staff log in</h2>
+        <h2 className="both">Staff log in <span lang="ur">لاگ ان</span></h2>
         <label>
-          Username
+          <span className="both">Username <span lang="ur">صارف کا نام</span></span>
           <input value={username} onChange={(e) => setUsername(e.target.value)}
             autoComplete="username" autoCapitalize="none" required />
         </label>
         <label>
-          Password
+          <span className="both">Password <span lang="ur">پاس ورڈ</span></span>
           <input type="password" value={password} onChange={(e) => setPassword(e.target.value)}
             autoComplete="current-password" required />
         </label>
