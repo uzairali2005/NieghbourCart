@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../services/api.js';
 import Field from './Field.jsx';
@@ -18,6 +18,8 @@ export default function OrderForm() {
   });
   const [items, setItems] = useState([newItem()]);
   const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
+  const sent = useRef(false); // blocks a second click before the button has redrawn
   const set = (field) => (value) => setOrder((o) => ({ ...o, [field]: value }));
 
   useEffect(() => {
@@ -54,6 +56,9 @@ export default function OrderForm() {
 
   async function save(event) {
     event.preventDefault();
+    if (sent.current) return;
+    sent.current = true;
+    setSaving(true);
     setError('');
     try {
       const res = await api(id ? `/orders/${id}` : '/orders',
@@ -61,6 +66,9 @@ export default function OrderForm() {
       navigate(`/admin/orders/${res.data.order_id}`);
     } catch (err) {
       setError(err.message);
+      // Saving failed, so allow another try
+      sent.current = false;
+      setSaving(false);
     }
   }
 
@@ -130,7 +138,7 @@ export default function OrderForm() {
       <p>Items: PKR {subtotal.toFixed(2)} + delivery: PKR {fee.toFixed(2)} =
         <strong> PKR {(subtotal + fee).toFixed(2)}</strong></p>
       {error && <p className="error" role="alert">{error}</p>}
-      <button className="primary big">Save order</button>
+      <button className="primary big" disabled={saving}>{saving ? 'Saving…' : 'Save order'}</button>
     </form>
   );
 }
