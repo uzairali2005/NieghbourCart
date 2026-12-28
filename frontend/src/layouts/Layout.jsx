@@ -2,6 +2,7 @@ import { NavLink } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import Brand from '../components/Brand.jsx';
 import { useLanguage } from '../i18n.jsx';
+import { disablePush } from '../services/push.js';
 
 const LINKS = [
   ['/admin', 'Today'], ['/admin/orders', 'Orders'], ['/admin/payments', 'Cash'],
@@ -22,7 +23,7 @@ export default function Layout({ children }) {
             <button onClick={toggle} lang={lang === 'ur' ? 'en' : 'ur'}>
               {lang === 'ur' ? 'English' : 'اردو'}
             </button>
-            <button onClick={logout}>{t('logout')}</button>
+            <button onClick={async () => { await disablePush().catch(() => {}); logout(); }}>{t('logout')}</button>
           </div>
         </header>
         <main>{children}</main>

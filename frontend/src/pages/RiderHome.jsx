@@ -3,6 +3,7 @@ import { api } from '../services/api.js';
 import Steps from '../components/Steps.jsx';
 import { REASONS, useLanguage } from '../i18n.jsx';
 import Quantity from '../components/Quantity.jsx';
+import NotifyButton from '../components/NotifyButton.jsx';
 
 const NEXT = {
   Assigned: ['Picked Up', 'pickedUp'],
@@ -126,7 +127,13 @@ export default function RiderHome() {
   useEffect(() => {
     load();
     const timer = setInterval(load, 30000);
-    return () => clearInterval(timer);
+    // Also reload when the Rider comes back, for example by tapping a notification
+    const onReturn = () => { if (!document.hidden) load(); };
+    document.addEventListener('visibilitychange', onReturn);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', onReturn);
+    };
   }, []);
 
   async function send(path, method, body) {
@@ -146,6 +153,7 @@ export default function RiderHome() {
   return (
     <>
       <h1>{t('title')}</h1>
+      <NotifyButton />
       {error && <p className="error" role="alert">{problemText}</p>}
       {deliveries.length === 0 && (
         <p className="empty">{t('none')}</p>

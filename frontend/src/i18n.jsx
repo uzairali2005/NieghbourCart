@@ -13,6 +13,8 @@ const WORDS = {
     write: 'Write the reason', save: 'Save delivery', send: 'Send problem', back: 'Go back',
     handover: 'Cash to hand over', gave: 'I gave this to the Admin',
     done: 'Delivered', area: 'Area', cash: 'Cash (PKR)', failed: 'That did not work.',
+    notify: 'Turn on notifications', notifyOn: 'Notifications are on for new orders.',
+    notifyBlocked: 'Notifications are blocked. Allow them in your browser settings.',
   },
   ur: {
     logout: 'لاگ آؤٹ', title: 'میری ڈیلیوریاں', loading: 'انتظار کریں…',
@@ -25,6 +27,8 @@ const WORDS = {
     write: 'وجہ لکھیں', save: 'ڈیلیوری محفوظ کریں', send: 'مسئلہ بھیجیں', back: 'واپس',
     handover: 'جمع کرانے والی رقم', gave: 'میں نے رقم ایڈمن کو دے دی',
     done: 'پہنچائے گئے آرڈر', area: 'علاقہ', cash: 'رقم (روپے)', failed: 'یہ کام نہیں ہوا۔',
+    notify: 'نوٹیفکیشن آن کریں', notifyOn: 'نئے آرڈر کی اطلاع آن ہے۔',
+    notifyBlocked: 'اطلاع بند ہے۔ براؤزر کی سیٹنگ میں اجازت دیں۔',
   },
 };
 

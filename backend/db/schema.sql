@@ -134,3 +134,12 @@ SELECT order_id, total_amount,
        CASE WHEN order_status = 'Cancelled' THEN 'Not Required' ELSE 'Pending' END
 FROM orders
 ON CONFLICT (order_id) DO NOTHING;
+
+-- Phones that asked to be notified of new deliveries
+CREATE TABLE IF NOT EXISTS push_subscriptions (
+  endpoint    TEXT PRIMARY KEY,
+  user_id     INTEGER NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+  p256dh      TEXT NOT NULL,
+  auth        TEXT NOT NULL,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);

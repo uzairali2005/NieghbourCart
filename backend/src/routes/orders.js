@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import * as orders from '../services/orderService.js';
 import { assignRider } from '../services/deliveryService.js';
+import { notifyRider } from '../services/pushService.js';
 import { whatsappLink } from '../services/whatsappService.js';
 
 const router = Router();
@@ -31,6 +32,8 @@ router.post('/:id/cancel', async (req, res) => {
 
 router.post('/:id/assign', async (req, res) => {
   await assignRider(req.params.id, req.body?.rider_id, req.user.user_id);
+  // Not awaited: the Admin should not wait, and a failed notification must not undo the assignment
+  notifyRider(Number(req.params.id)).catch((err) => console.error('Notification failed:', err.message));
   await sendOrder(res, req.params.id);
 });
 
