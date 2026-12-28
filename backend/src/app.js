@@ -12,6 +12,8 @@ import orderRoutes from './routes/orders.js';
 import deliveryRoutes from './routes/deliveries.js';
 import paymentRoutes from './routes/payments.js';
 import dashboardRoutes from './routes/dashboard.js';
+import priceRoutes from './routes/prices.js';
+import reportRoutes from './routes/reports.js';
 import notificationRoutes from './routes/notifications.js';
 
 if (!process.env.SESSION_SECRET || process.env.SESSION_SECRET.length < 32) {
@@ -48,6 +50,8 @@ const adminOnly = [requireLogin, requireRole('Admin')];
 app.use('/api/riders', adminOnly, riderAccountRoutes);
 app.use('/api/orders', adminOnly, orderRoutes);
 app.use('/api/dashboard', adminOnly, dashboardRoutes);
+app.use('/api/prices', adminOnly, priceRoutes);
+app.use('/api/reports', adminOnly, reportRoutes);
 app.use('/api/deliveries', requireLogin, requireRole('Rider'), deliveryRoutes);
 app.use('/api/notifications', requireLogin, requireRole('Rider'), notificationRoutes);
 app.use('/api/payments', requireLogin, paymentRoutes); // roles are checked per route

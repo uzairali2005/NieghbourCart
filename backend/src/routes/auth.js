@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { checkLogin } from '../services/authService.js';
+import { changePassword, checkLogin } from '../services/authService.js';
 import { requireLogin } from '../middleware/auth.js';
 
 const router = Router();
@@ -34,6 +34,12 @@ router.post('/logout', requireLogin, (req, res, next) => {
 
 router.get('/me', requireLogin, (req, res) => {
   res.json({ success: true, data: req.user });
+});
+
+router.post('/password', requireLogin, async (req, res) => {
+  const { current_password, new_password } = req.body ?? {};
+  await changePassword(req.user, current_password, new_password, req.sessionID);
+  res.json({ success: true, message: 'Password changed.' });
 });
 
 export default router;

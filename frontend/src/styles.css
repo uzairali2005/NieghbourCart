@@ -158,3 +158,13 @@ td button, td select { min-height: 2.2rem; }
 .button.whatsapp { background: #157347; border-color: #157347; color: #fff; text-decoration: none; }
 .button.whatsapp:hover { background: #0f5c38; }
 .button.whatsapp.small { min-height: 2.2rem; padding: 0.1rem 0.6rem; font-size: 0.85rem; margin-top: 0.3rem; }
+
+.narrow { max-width: 26rem; display: grid; gap: 0.8rem; }
+@media print {
+  .side, .head button, .card.grid { display: none !important; }
+  .shell.admin { display: block; }
+}
+
+/* the password link sits on the dark sidebar */
+.side .who a { color: #fff; }
+.side .who a.active { color: var(--mango); }

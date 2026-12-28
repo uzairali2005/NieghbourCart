@@ -4,6 +4,9 @@ import Layout from './layouts/Layout.jsx';
 import Login from './pages/Login.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import Payments from './pages/Payments.jsx';
+import Prices from './pages/Prices.jsx';
+import Reports from './pages/Reports.jsx';
+import Password from './pages/Password.jsx';
 import RiderHome from './pages/RiderHome.jsx';
 import Records from './pages/Records.jsx';
 import Riders from './pages/Riders.jsx';
@@ -36,6 +39,10 @@ export default function App() {
           <Protected role="Admin"><Records key={name} name={name} type={type} /></Protected>
         } />
       ))}
+      <Route path="/admin/prices" element={<Protected role="Admin"><Prices /></Protected>} />
+      <Route path="/admin/reports" element={<Protected role="Admin"><Reports /></Protected>} />
+      <Route path="/admin/password" element={<Protected role="Admin"><Password /></Protected>} />
+      <Route path="/rider/password" element={<Protected role="Rider"><Password /></Protected>} />
       <Route path="/admin/riders" element={<Protected role="Admin"><Riders /></Protected>} />
       <Route path="/admin/orders" element={<Protected role="Admin"><Orders /></Protected>} />
       <Route path="/admin/orders/new" element={<Protected role="Admin"><OrderForm key="new" /></Protected>} />

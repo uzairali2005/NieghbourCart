@@ -45,6 +45,7 @@ export default function OrderDetail() {
       <div className="head">
         <h1>Order #{order.order_id}</h1>
         <Status value={order.order_status} />
+        <Link className="button" to={`/admin/orders/new?from=${order.order_id}`}>Repeat order</Link>
       </div>
       <Steps status={order.order_status} />
       {order.order_status === 'Cancelled' && (

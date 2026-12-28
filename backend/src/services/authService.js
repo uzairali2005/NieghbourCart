@@ -55,3 +55,15 @@ export async function checkLogin(username, password) {
   );
   return { user_id: user.user_id, username: user.username, role: user.role };
 }
+
+// Changing a password needs the current one, and signs out this user's other devices
+export async function changePassword(user, current, next, keepSession) {
+  checkNewPassword(user.username, next);
+  if (typeof current !== 'string' || !(await checkLogin(user.username, current))) {
+    throw Object.assign(new Error('The current password is not correct.'), { status: 400, expose: true });
+  }
+  await pool.query('UPDATE users SET password_hash = $1 WHERE user_id = $2',
+    [await bcrypt.hash(next, 12), user.user_id]);
+  await pool.query("DELETE FROM session WHERE sess->>'userId' = $1 AND sid <> $2",
+    [String(user.user_id), keepSession]);
+}

@@ -143,3 +143,24 @@ CREATE TABLE IF NOT EXISTS push_subscriptions (
   auth        TEXT NOT NULL,
   created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- Last agreed price of each item at each shop, used only to suggest prices
+CREATE TABLE IF NOT EXISTS shop_prices (
+  price_id    SERIAL PRIMARY KEY,
+  shop_id     INTEGER NOT NULL REFERENCES shops(shop_id) ON DELETE CASCADE,
+  item_name   VARCHAR(100) NOT NULL,
+  unit        VARCHAR(20) NOT NULL DEFAULT '',
+  unit_price  NUMERIC(10,2) NOT NULL CHECK (unit_price >= 0),
+  updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+-- "atta" and "Atta" are the same item
+CREATE UNIQUE INDEX IF NOT EXISTS shop_prices_item ON shop_prices (shop_id, lower(item_name), lower(unit));
+
+-- Only the first time: start the list from orders that customers already agreed to
+INSERT INTO shop_prices (shop_id, item_name, unit, unit_price, updated_at)
+SELECT DISTINCT ON (o.shop_id, lower(i.product_name), lower(COALESCE(i.unit, '')))
+       o.shop_id, i.product_name, COALESCE(i.unit, ''), i.unit_price, o.customer_agreed_at
+FROM order_items i JOIN orders o USING (order_id)
+WHERE o.customer_agreed_at IS NOT NULL AND NOT EXISTS (SELECT 1 FROM shop_prices)
+ORDER BY o.shop_id, lower(i.product_name), lower(COALESCE(i.unit, '')), o.customer_agreed_at DESC
+ON CONFLICT DO NOTHING;

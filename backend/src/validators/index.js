@@ -35,3 +35,13 @@ export function id(value, label = 'ID') {
   if (!Number.isInteger(n) || n < 1 || n > 2147483647) fail(`${label} is not valid.`);
   return n;
 }
+
+// A calendar date such as 2026-12-28
+export function date(value, label = 'Date') {
+  const parsed = new Date(`${value}T00:00:00Z`);
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)
+      || Number.isNaN(parsed.getTime()) || !parsed.toISOString().startsWith(value)) {
+    fail(`${label} is not valid.`);
+  }
+  return value;
+}

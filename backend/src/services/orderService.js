@@ -1,6 +1,6 @@
 import { pool } from '../config/db.js';
 import { transaction } from '../config/transaction.js';
-import { fail, id, number, oneOf, phone, text } from '../validators/index.js';
+import { date, fail, id, number, oneOf, phone, text } from '../validators/index.js';
 
 export const SOURCES = ['Message', 'Voice note', 'Photo', 'Call'];
 
@@ -79,7 +79,8 @@ export async function lockOrder(db, orderId) {
   return rows[0];
 }
 
-export async function listOrders({ search = '', status = '' }) {
+export async function listOrders({ search = '', status = '', from = '', to = '', shop_id = '', rider_id = '' }) {
+  const day = (value) => (value ? date(value) : null);
   const { rows } = await pool.query(
     `SELECT o.order_id, o.order_status, o.total_amount, o.created_at,
             c.name AS customer_name, o.contact_phone, s.shop_name,
@@ -95,8 +96,14 @@ export async function listOrders({ search = '', status = '' }) {
      ) d ON true
      WHERE ($1 = '' OR o.order_status = $1)
        AND (c.name ILIKE $2 OR o.contact_phone ILIKE $2 OR o.order_id::text = $3)
+       AND ($4::date IS NULL OR (o.created_at AT TIME ZONE 'Asia/Karachi')::date >= $4::date)
+       AND ($5::date IS NULL OR (o.created_at AT TIME ZONE 'Asia/Karachi')::date <= $5::date)
+       AND ($6::int IS NULL OR o.shop_id = $6::int)
+       AND ($7::int IS NULL OR EXISTS (
+             SELECT 1 FROM deliveries x WHERE x.order_id = o.order_id AND x.rider_id = $7::int))
      ORDER BY o.order_id DESC LIMIT 200`,
-    [String(status), `%${search}%`, String(search)]);
+    [String(status), `%${search}%`, String(search), day(from), day(to),
+      shop_id ? id(shop_id, 'Shop') : null, rider_id ? id(rider_id, 'Rider') : null]);
   return rows;
 }
 
@@ -168,6 +175,16 @@ export async function confirmOrder(orderId, customerAgreed, userId) {
       `UPDATE orders SET order_status = 'Confirmed', customer_agreed_at = now()
        WHERE order_id = $1`, [order.order_id]);
     await addHistory(db, order.order_id, 'Pending', 'Confirmed', userId, 'Customer agreed');
+    // Agreed prices become the suggestions for this shop's next order
+    await db.query(
+      `INSERT INTO shop_prices (shop_id, item_name, unit, unit_price)
+       SELECT DISTINCT ON (lower(product_name), lower(COALESCE(unit, '')))
+              $2::int, product_name, COALESCE(unit, ''), unit_price
+       FROM order_items WHERE order_id = $1
+       ORDER BY lower(product_name), lower(COALESCE(unit, '')), order_item_id DESC
+       ON CONFLICT (shop_id, lower(item_name), lower(unit))
+       DO UPDATE SET unit_price = EXCLUDED.unit_price, updated_at = now()`,
+      [order.order_id, order.shop_id]);
   });
 }
 

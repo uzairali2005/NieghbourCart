@@ -29,12 +29,23 @@ export default function Orders() {
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
+  const [filters, setFilters] = useState({ from: '', to: '', shop_id: '', rider_id: '' });
+  const [lists, setLists] = useState({ shops: [], riders: [] });
+  const set = (field) => (value) => setFilters((f) => ({ ...f, [field]: value }));
 
   useEffect(() => {
-    api(`/orders?${new URLSearchParams({ search, status })}`)
-      .then((res) => setOrders(res.data))
+    Promise.all([api('/shops'), api('/riders')])
+      .then(([shops, riders]) => setLists({ shops: shops.data, riders: riders.data }))
       .catch((err) => setError(err.message));
-  }, [search, status]);
+  }, []);
+
+  useEffect(() => {
+    let current = true;
+    api(`/orders?${new URLSearchParams({ search, status, ...filters })}`)
+      .then((res) => { if (current) { setOrders(res.data); setError(''); } })
+      .catch((err) => current && setError(err.message));
+    return () => { current = false; };
+  }, [search, status, filters]);
 
   return (
     <>
@@ -47,6 +58,12 @@ export default function Orders() {
         <Field label="Status" value={status} onChange={setStatus}
           choices={[['', 'All'], 'Pending', 'Confirmed', 'Assigned', 'Picked Up',
             'Out for Delivery', 'Delivered', 'Failed Delivery', 'Cancelled']} />
+        <Field label="From date" type="date" value={filters.from} onChange={set('from')} />
+        <Field label="To date" type="date" value={filters.to} onChange={set('to')} />
+        <Field label="Shop" value={filters.shop_id} onChange={set('shop_id')}
+          choices={[['', 'All'], ...lists.shops.map((s) => [s.shop_id, s.shop_name])]} />
+        <Field label="Rider" value={filters.rider_id} onChange={set('rider_id')}
+          choices={[['', 'All'], ...lists.riders.map((r) => [r.rider_id, r.name])]} />
       </div>
       {error && <p className="error">{error}</p>}
       {orders.length === 0 && <p className="empty">No orders match. Change the search, or add a new order.</p>}
