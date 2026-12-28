@@ -36,7 +36,13 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 /* ---------- layout ---------- */
 .brand { display: flex; align-items: center; gap: 0.5rem; font-size: 1.3rem; font-weight: 750; }
 .shell.admin { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: 100vh; }
-.side { background: var(--green); color: #fff; padding: 1.25rem 0.75rem; display: flex; flex-direction: column; gap: 1.5rem; position: sticky; top: 0; height: 100vh; }
+.side { background: var(--green); color: #fff; padding: 1.25rem 0.75rem; display: flex; flex-direction: column; gap: 1.5rem; position: sticky; top: 0; height: 100vh; height: 100dvh; overflow-y: auto; }
+.side > * { flex-shrink: 0; }
+/* short windows: tighten the menu so Log out stays on screen */
+@media (min-width: 761px) and (max-height: 620px) {
+  .side { gap: 0.75rem; padding-block: 0.75rem; }
+  .side nav a { padding-block: 0.3rem; }
+}
 .side .brand { padding: 0 0.5rem; }
 .side nav { display: grid; gap: 2px; }
 .side nav a { color: #dcebe2; text-decoration: none; padding: 0.55rem 0.75rem; border-radius: 6px; font-weight: 550; }
