@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../services/api.js';
 import Status from '../components/Status.jsx';
+import WhatsAppButton from '../components/WhatsAppButton.jsx';
 
 export default function Dashboard() {
   const [data, setData] = useState(null);
@@ -54,7 +55,7 @@ export default function Dashboard() {
               {data.active.map((o) => (
                 <tr key={o.order_id}>
                   <td><Link to={`/admin/orders/${o.order_id}`}>#{o.order_id}</Link></td>
-                  <td>{o.customer_name}</td>
+                  <td><div>{o.customer_name}</div><WhatsAppButton order={o} small /></td>
                   <td><Status value={o.order_status} /></td>
                   <td>{o.rider_name ?? 'Not assigned'}</td>
                   <td>{o.total_amount}</td>
@@ -75,7 +76,7 @@ export default function Dashboard() {
                 {data.cancelled.map((o) => (
                   <tr key={o.order_id}>
                     <td><Link to={`/admin/orders/${o.order_id}`}>#{o.order_id}</Link></td>
-                    <td>{o.customer_name}</td>
+                    <td><div>{o.customer_name}</div><WhatsAppButton order={o} small /></td>
                     <td>{o.cancel_reason}</td>
                   </tr>
                 ))}

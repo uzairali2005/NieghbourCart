@@ -152,3 +152,9 @@ td button, td select { min-height: 2.2rem; }
 
 .story { min-width: 16rem; }
 .story small { display: block; }
+
+/* WhatsApp sits beside the person it messages */
+.contact { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; }
+.button.whatsapp { background: #157347; border-color: #157347; color: #fff; text-decoration: none; }
+.button.whatsapp:hover { background: #0f5c38; }
+.button.whatsapp.small { min-height: 2.2rem; padding: 0.1rem 0.6rem; font-size: 0.85rem; margin-top: 0.3rem; }

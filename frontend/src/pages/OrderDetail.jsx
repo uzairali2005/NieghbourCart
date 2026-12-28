@@ -5,6 +5,7 @@ import AssignRider from './AssignRider.jsx';
 import Status from '../components/Status.jsx';
 import Steps from '../components/Steps.jsx';
 import Quantity from '../components/Quantity.jsx';
+import WhatsAppButton from '../components/WhatsAppButton.jsx';
 
 export default function OrderDetail() {
   const { id } = useParams();
@@ -70,7 +71,10 @@ export default function OrderDetail() {
         </div>
         <div className="card">
           <h3>{order.customer_name}</h3>
-          <div>{order.contact_phone}</div>
+          <div className="contact">
+            <span>{order.contact_phone}</span>
+            <WhatsAppButton order={order} />
+          </div>
           <div>{order.delivery_address}{order.landmark && ` (near ${order.landmark})`}</div>
           {order.delivery_note && <div>Note: {order.delivery_note}</div>}
           <div className="muted">Order came by {order.order_source.toLowerCase()}</div>

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { api } from '../services/api.js';
 import Field from './Field.jsx';
 import Status from '../components/Status.jsx';
+import WhatsAppButton from '../components/WhatsAppButton.jsx';
 
 // One plain sentence about where an order got to, or why it stopped
 function whatHappened(o) {
@@ -56,7 +57,7 @@ export default function Orders() {
             {orders.map((o) => (
               <tr key={o.order_id}>
                 <td><Link to={`/admin/orders/${o.order_id}`}>#{o.order_id}</Link></td>
-                <td>{o.customer_name}</td>
+                <td><div>{o.customer_name}</div><WhatsAppButton order={o} small /></td>
                 <td>{o.shop_name}</td>
                 <td>{o.total_amount}</td>
                 <td><Status value={o.order_status} /></td>

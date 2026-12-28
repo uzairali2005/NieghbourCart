@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import * as orders from '../services/orderService.js';
 import { assignRider } from '../services/deliveryService.js';
+import { whatsappLink } from '../services/whatsappService.js';
 
 const router = Router();
 const sendOrder = async (res, orderId, status = 200) =>
@@ -10,6 +11,7 @@ router.get('/', async (req, res) => {
   res.json({ success: true, data: await orders.listOrders(req.query) });
 });
 router.get('/:id', (req, res) => sendOrder(res, req.params.id));
+router.get('/:id/whatsapp', async (req, res) => res.redirect(await whatsappLink(req.params.id)));
 router.post('/', async (req, res) => {
   const orderId = await orders.createOrder(req.body ?? {}, req.user.user_id);
   await sendOrder(res, orderId, 201);
