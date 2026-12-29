@@ -48,6 +48,15 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 .side nav a { color: #dcebe2; text-decoration: none; padding: 0.55rem 0.75rem; border-radius: 6px; font-weight: 550; }
 .side nav a:hover { background: var(--green-dark); color: #fff; }
 .side nav a.active { background: var(--mango); color: var(--ink); }
+.side nav .group { margin: 1rem 0.75rem 0.25rem; padding-top: 0.75rem; border-top: 1px solid #2f6a57; color: #9fc2b2; font-size: 0.85rem; }
+.side .manage { display: grid; }
+.side nav .manage a { padding-block: 0.3rem; font-size: 0.93rem; font-weight: 450; color: #c3d9ce; }
+.side nav .manage a:hover { color: #fff; }
+.side nav .manage a.active { color: var(--ink); font-weight: 600; }
+.who > span { font-weight: 650; }
+.who > div { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; align-items: center; }
+.side .who button { border: 0; padding: 0; font-weight: 450; text-decoration: underline; text-underline-offset: 3px; }
+.side .who button:hover { background: none; color: var(--mango); }
 .who { margin-top: auto; padding: 0 0.5rem; display: grid; gap: 0.5rem; font-size: 0.93rem; }
 .side button, .top button { border-color: #8fb3a3; color: #fff; }
 .side button:hover, .top button:hover { background: var(--green-dark); }
@@ -119,6 +128,9 @@ td select { padding: 0.3rem 0.5rem; width: auto; }
   .side { position: static; height: auto; gap: 0.75rem; }
   .side nav { display: flex; overflow-x: auto; }
   .side nav a { white-space: nowrap; }
+  .side .manage { display: contents; }
+  .side nav .manage a { padding: 0.55rem 0.75rem; font-size: inherit; font-weight: 550; }
+  .side nav .group { display: none; }
   .who { margin: 0; display: flex; justify-content: space-between; align-items: center; }
   .signin { grid-template-columns: 1fr; }
   .pitch { padding: 1.75rem 1.25rem; }

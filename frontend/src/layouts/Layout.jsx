@@ -4,11 +4,14 @@ import Brand from '../components/Brand.jsx';
 import { useLanguage } from '../i18n.jsx';
 import { disablePush } from '../services/push.js';
 
-const LINKS = [
-  ['/admin', 'Today'], ['/admin/orders', 'Orders'], ['/admin/payments', 'Cash'], ['/admin/reports', 'Reports'],
-  ['/admin/customers', 'Customers'], ['/admin/shops', 'Shops'],
-  ['/admin/prices', 'Prices'], ['/admin/zones', 'Zones'], ['/admin/riders', 'Riders'],
+// used for every order
+const DAILY = [['/admin', 'Today'], ['/admin/orders', 'Orders'], ['/admin/payments', 'Cash']];
+// opened now and then
+const MANAGE = [
+  ['/admin/riders', 'Riders'], ['/admin/customers', 'Customers'], ['/admin/shops', 'Shops'],
+  ['/admin/prices', 'Prices'], ['/admin/zones', 'Zones'], ['/admin/reports', 'Reports'],
 ];
+const link = ([to, label]) => <NavLink key={to} to={to} end={to === '/admin'}>{label}</NavLink>;
 
 export default function Layout({ children }) {
   const { user, logout } = useAuth();
@@ -44,14 +47,16 @@ export default function Layout({ children }) {
       <header className="side">
         <Brand />
         <nav>
-          {LINKS.map(([to, label]) => (
-            <NavLink key={to} to={to} end={to === '/admin'}>{label}</NavLink>
-          ))}
+          {DAILY.map(link)}
+          <span className="group">Manage</span>
+          <div className="manage">{MANAGE.map(link)}</div>
         </nav>
         <div className="who">
-          <span>Signed in as {user.username}</span>
-          <NavLink to="/admin/password">Change password</NavLink>
-          <button onClick={logout}>Log out</button>
+          <span>{user.username}</span>
+          <div>
+            <NavLink to="/admin/password">Password</NavLink>
+            <button onClick={logout}>Log out</button>
+          </div>
         </div>
       </header>
       <main>{children}</main>
